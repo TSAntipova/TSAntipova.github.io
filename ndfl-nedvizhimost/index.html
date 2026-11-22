@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Сравнение НДФЛ при продаже недвижимости по правилам 2026 года и по законопроекту № 617-9.">
+<title>НДФЛ при продаже недвижимости</title>
+<style>
+:root{color-scheme:light;--ink:#182d2a;--muted:#4c625d;--green:#145a4b;--line:#dce5df;--paper:#fff;--bg:#f4f7f1;--wash:#e8f3ec;--alert:#835225;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:1160px;margin:auto;padding:44px 24px 60px}header{max-width:800px;margin-bottom:28px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.03;letter-spacing:-.045em;margin-bottom:16px}h2{font-size:1.25rem;margin-bottom:14px}h3{font-size:1rem;margin-bottom:10px}
+p{margin-bottom:12px}.muted,.help,footer{color:var(--muted)}.help{font-size:.83rem;display:block;margin-top:5px}.status{font-size:.88rem;color:var(--alert)}
+.layout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+.field-grid,.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}
+.field{display:block;font-size:.92rem;font-weight:600}.field .help{font-weight:400}
+input,select,button{font:inherit;color:inherit}input:not([type=checkbox]),select{width:100%;min-width:0;border:1px solid #b8c9c0;border-radius:8px;background:#fff;padding:9px 10px;margin-top:4px}
+input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;margin:0}.check{display:flex;align-items:center;gap:9px}
+:focus-visible{outline:3px solid #4d9484;outline-offset:3px}[aria-invalid=true]{border-color:#9a3412!important}
+fieldset{min-width:0;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;padding:12px}legend{padding:0 6px;font-weight:700}.property-actions{display:flex;justify-content:flex-end;margin-bottom:5px}
+button{cursor:pointer;border:1px solid #a8c0b4;background:var(--wash);color:#104c40;border-radius:8px;padding:8px 13px;font-weight:650}.secondary{background:#fff}.remove{padding:4px 9px;font-size:.83rem}.actions{display:flex;flex-wrap:wrap;gap:8px}
+.result{background:#f0f3ef;border-radius:12px;padding:12px;min-width:0}.result.project{background:var(--wash)}.result span{font-size:.84rem}.result strong{display:block;font-size:clamp(1.05rem,2.7vw,1.7rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.delta{margin:14px 0;padding-bottom:14px;border-bottom:1px solid var(--line)}.delta strong{color:var(--green)}.basis{font-size:.9rem;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}thead{color:var(--muted)}th{font-weight:650}
+details{margin-top:16px}summary{cursor:pointer;font-weight:650}details p{font-size:.87rem;margin:10px 0 0}.error{color:#963515;font-size:.92rem;margin-top:12px}.error:empty{display:none}
+footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16px 6px 0;color:var(--green);text-underline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:780px){main{padding:30px 15px 40px}.layout{grid-template-columns:1fr}.panel{padding:15px}.layout aside{grid-row:1}.result strong{font-size:1.35rem}}
+@media(max-width:375px){.field-grid{grid-template-columns:1fr}.result strong{font-size:1.1rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>НДФЛ при продаже недвижимости</h1>
+<p class="muted">Сравните, сколько налога добавит сделка по правилам 2026 года и по законопроекту № 617-9.</p>
+<p class="status">Проект прошёл второе чтение 19 ноября 2026 года. Статус расчёта на 22 ноября 2026 года.</p>
+</header>
+<noscript><p class="error">Для расчёта включите JavaScript в браузере.</p></noscript>
+<div class="layout">
+<form id="calculator" novalidate>
+<section class="panel" aria-labelledby="sale-heading">
+<h2 id="sale-heading">Объекты продажи</h2>
+<div id="objects"></div>
+<div class="actions">
+<button type="button" id="add">Добавить объект</button>
+<button type="button" class="secondary" id="example">Загрузить пример</button>
+<button type="button" class="secondary" id="clear">Очистить</button>
+</div>
+<label class="field" style="margin-top:14px">Доступный остаток вычета за год, ₽
+<input id="deduction" inputmode="decimal" value="1 000 000">
+<span class="help">Общий лимит для жилых и садовых домов, квартир, комнат и участков. Укажите остаток после других сделок, если часть лимита уже использована.</span>
+</label>
+</section>
+<section class="panel" aria-labelledby="income-heading">
+<h2 id="income-heading">Другие доходы за тот же год</h2>
+<div class="field-grid">
+<label class="field wide">Основная облагаемая база, ₽
+<input id="salary" inputmode="decimal" placeholder="0">
+<span class="help">Зарплата, премии и другие доходы основной базы до удержания НДФЛ, за вычетом применимых вычетов.</span>
+</label>
+<label class="field wide">Другие базы по шкале 13/15% в 2026 году, ₽
+<input id="passive" inputmode="decimal" placeholder="0">
+<span class="help">Например, дивиденды, облагаемые проценты или база от другой продажи. Объекты выше здесь не дублируйте.</span>
+</label>
+<label class="field wide">Дополнительные базы, объединяемые только по проекту, ₽
+<input id="extra" inputmode="decimal" placeholder="0">
+<span class="help">Укажите сумму, если такой доход есть и он не включён в предыдущие поля.</span>
+</label>
+</div>
+</section>
+</form>
+<aside>
+<section class="panel" aria-labelledby="result-heading">
+<h2 id="result-heading">НДФЛ, который добавит продажа</h2>
+<div class="results" aria-live="polite" aria-atomic="true">
+<div class="result"><span>Правила 2026 года</span><strong id="old">-</strong></div>
+<div class="result project"><span>По проекту № 617-9</span><strong id="draft">-</strong></div>
+</div>
+<p class="error" id="error" role="status"></p>
+<p class="delta">Разница по проекту <strong id="delta">-</strong></p>
+<p class="basis">Облагаемая база по сделке <strong id="base">-</strong><br>
+Другие базы для шкалы проекта <strong id="other">-</strong></p>
+<table aria-label="Налог от продажи по ступеням шкалы">
+<thead><tr><th scope="col">Ставка</th><th scope="col">2026</th><th scope="col">Проект</th></tr></thead>
+<tbody id="bands"></tbody>
+</table>
+<details>
+<summary>Как считается налог</summary>
+<p>Для облагаемого объекта берётся большая сумма из цены продажи и кадастрового минимума. Из неё вычитается доступный вычет или подтверждённые расходы по объекту. Для доли укажите суммы, относящиеся к продаваемой доле, и проверьте доступный размер вычета.</p>
+<p>Налог от продажи равен годовому налогу с продажей минус налог с тех же доходов без продажи. В 2026 году зарплата не участвует в расчёте этой разницы. В проекте пороги общей базы составляют 2,4, 5, 20 и 50 млн ₽. Каждая ставка применяется к своей части базы. Итоги округляются до рубля, суммы по ступеням показаны с копейками при необходимости.</p>
+<p>Расчёт для налогового резидента РФ при личной продаже жилья, садовых домов и участков в одном календарном году. Право на освобождение и региональный кадастровый коэффициент проверяются отдельно. Если в регионе для вашей сделки применяется 1, укажите 1 вместо 0,7.</p>
+</details>
+</section>
+<footer>
+<p>Суммы рассчитываются в браузере и не отправляются на сервер.</p>
+<a href="https://www.nalog.gov.ru/rn77/fl/pay_taxes/income/realty_sell/" target="_blank" rel="noopener noreferrer">ФНС о продаже недвижимости</a>
+<a href="https://sozd.duma.gov.ru/bill/617-9" target="_blank" rel="noopener noreferrer">Карточка № 617-9</a>
+</footer>
+</aside>
+</div>
+</main>
+<template id="property">
+<fieldset>
+<legend></legend>
+<div class="property-actions"><button type="button" class="secondary remove">Удалить</button></div>
+<div class="field-grid">
+<label class="field wide">Название <input data-key="name" maxlength="80" placeholder="Например, квартира"></label>
+<label class="field">Цена продажи, ₽ <input data-key="price" inputmode="decimal" placeholder="0"></label>
+<label class="field">Кадастровая стоимость, ₽ <input data-key="cadastral" inputmode="decimal" placeholder="0"><span class="help">Укажите стоимость, применяемую с 1 января года регистрации перехода права, либо стоимость на дату постановки на учёт для объекта, образованного в этом году.</span></label>
+<label class="field">Кадастровый коэффициент <input data-key="coefficient" inputmode="decimal" value="0,7"></label>
+<label class="field">Уменьшение дохода <select data-key="method"><option value="deduction">Имущественный вычет</option><option value="expense">Подтверждённые расходы</option><option value="none">Без уменьшения</option></select></label>
+<label class="field wide expense" hidden>Подтверждённые расходы, ₽ <input data-key="expense" inputmode="decimal" placeholder="0"></label>
+<label class="field wide check"><input type="checkbox" data-key="exempt"> Доход освобождён от НДФЛ</label>
+<span class="help wide property-summary"></span>
+</div>
+</fieldset>
+</template>
+<script>
+"use strict";
+
+const currentScale = [[2400000, 13], [Infinity, 15]];
+const draftScale = [[2400000, 13], [5000000, 15], [20000000, 18], [50000000, 20], [Infinity, 22]];
+
+function taxByBand(base, scale) {
+  let lower = 0;
+  return scale.map(([upper, rate]) => {
+    const taxable = Math.max(0, Math.min(base, upper) - lower);
+    lower = upper;
+    return taxable * rate / 100;
+  });
+}
+
+function compareTax(saleBase, salary, passive, extra) {
+  function incrementalTax(otherBase, scale) {
+    const before = taxByBand(otherBase, scale);
+    const after = taxByBand(otherBase + saleBase, scale);
+    const sum = values => values.reduce((total, value) => total + value, 0);
+    return {
+      total: Math.round(sum(after)) - Math.round(sum(before)),
+      bands: after.map((value, index) => value - before[index])
+    };
+  }
+  const other = salary + passive + extra;
+  return { old: incrementalTax(passive, currentScale), draft: incrementalTax(other, draftScale), other };
+}
+
+function saleBases(properties, remainingDeduction) {
+  return properties.map(({ price, cadastral, coefficient, method, expense, exempt }) => {
+    if (exempt) return 0;
+    const revenue = Math.max(price, cadastral * coefficient);
+    if (method === "expense") return Math.max(0, revenue - expense);
+    if (method === "none") return revenue;
+    const deduction = Math.min(remainingDeduction, revenue);
+    remainingDeduction -= deduction;
+    return revenue - deduction;
+  });
+}
+
+const byId = id => document.getElementById(id);
+const russianNumbers = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
+const rubles = value => russianNumbers.format(value) + " ₽";
+const objects = byId("objects");
+const inputLimit = 1000000000000;
+
+function numeric(input, limit = inputLimit) {
+  const raw = input.value.replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
+  const value = raw === "" ? 0 : Number(raw);
+  const valid = (raw === "" || /^\d+(\.\d{0,2})?$/.test(raw)) && Number.isFinite(value) && value <= limit;
+  if (!valid) input.setAttribute("aria-invalid", "true");
+  return valid ? value : 0;
+}
+
+function addProperty(data = {}) {
+  const node = byId("property").content.firstElementChild.cloneNode(true);
+  for (const [key, value] of Object.entries(data)) {
+    const input = node.querySelector('[data-key="' + key + '"]');
+    if (input.type === "checkbox") input.checked = value;
+    else input.value = value;
+  }
+  node.querySelector(".remove").addEventListener("click", () => {
+    node.remove();
+    update();
+    byId("add").focus();
+  });
+  objects.append(node);
+  return node;
+}
+
+function reset(example) {
+  objects.replaceChildren();
+  byId("deduction").value = "1 000 000";
+  byId("salary").value = example ? "3 600 000" : "";
+  byId("passive").value = "";
+  byId("extra").value = "";
+  if (example) {
+    addProperty({ name: "Жилой дом", price: "5 000 000", cadastral: "4 800 000" });
+    addProperty({ name: "Земельный участок", price: "2 000 000", exempt: true });
+  } else {
+    addProperty();
+  }
+  update();
+}
+
+function update() {
+  const form = byId("calculator");
+  form.querySelectorAll("[aria-invalid]").forEach(node => node.removeAttribute("aria-invalid"));
+  const deduction = numeric(byId("deduction"), 1000000);
+  const salary = numeric(byId("salary"));
+  const passive = numeric(byId("passive"));
+  const extra = numeric(byId("extra"));
+  const nodes = Array.from(objects.children);
+  const properties = nodes.map((node, index) => {
+    const field = key => node.querySelector('[data-key="' + key + '"]');
+    const exempt = field("exempt").checked;
+    const method = field("method").value;
+    node.querySelector("legend").textContent = "Объект " + (index + 1);
+    node.querySelector(".remove").hidden = nodes.length === 1;
+    node.querySelector(".expense").hidden = exempt || method !== "expense";
+    for (const key of ["price", "cadastral", "coefficient", "method", "expense"]) field(key).disabled = exempt;
+    if (exempt) return { exempt };
+    const price = numeric(field("price"));
+    const cadastral = numeric(field("cadastral"));
+    const coefficientField = field("coefficient");
+    const coefficient = numeric(coefficientField, 1);
+    if (cadastral > 0 && !coefficientField.value.trim()) coefficientField.setAttribute("aria-invalid", "true");
+    return { price, cadastral, coefficient, method, expense: method === "expense" ? numeric(field("expense")) : 0 };
+  });
+  const invalid = Boolean(form.querySelector('[aria-invalid="true"]'));
+  const bases = saleBases(properties, deduction);
+  const base = bases.reduce((total, amount) => total + amount, 0);
+  const result = compareTax(base, salary, passive, extra);
+
+  nodes.forEach((node, index) => {
+    node.querySelector(".property-summary").textContent = properties[index].exempt
+      ? "Освобождение указано пользователем"
+      : invalid ? "" : "Облагаемая база по объекту " + rubles(bases[index]);
+  });
+  const change = result.draft.total - result.old.total;
+  const amounts = {
+    old: rubles(result.old.total), draft: rubles(result.draft.total),
+    delta: (change > 0 ? "+" : "") + rubles(change), base: rubles(base), other: rubles(result.other)
+  };
+  for (const [id, amount] of Object.entries(amounts)) byId(id).textContent = invalid ? "-" : amount;
+  byId("error").textContent = invalid
+    ? "Проверьте выделенные поля. Коэффициент должен быть от 0 до 1, остаток вычета от 0 до 1 млн ₽."
+    : "";
+  byId("bands").replaceChildren(...draftScale.map(([, rate], index) => {
+    const row = document.createElement("tr");
+    const oldBand = index < currentScale.length ? rubles(result.old.bands[index]) : "-";
+    const values = [rate + "%", invalid ? "-" : oldBand, invalid ? "-" : rubles(result.draft.bands[index])];
+    values.forEach((value, column) => {
+      const cell = document.createElement(column === 0 ? "th" : "td");
+      if (column === 0) cell.scope = "row";
+      cell.textContent = value;
+      row.append(cell);
+    });
+    return row;
+  }));
+}
+
+byId("calculator").addEventListener("input", update);
+byId("calculator").addEventListener("submit", event => event.preventDefault());
+byId("add").addEventListener("click", () => {
+  const node = addProperty();
+  update();
+  node.querySelector('[data-key="name"]').focus();
+});
+byId("clear").addEventListener("click", () => reset(false));
+byId("example").addEventListener("click", () => reset(true));
+reset(false);
+</script>
+</body>
+</html>
