@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Сравнение НДФЛ при продаже недвижимости по правилам 2026 года и по законопроекту № 617-9.">
-<title>НДФЛ при продаже недвижимости</title>
+<meta name="description" content="НДФЛ при продаже недвижимости с региональным коэффициентом и сравнение УСН 6% и 15%.">
+<title>НДФЛ и УСН при продаже недвижимости</title>
 <style>
 :root{color-scheme:light;--ink:#182d2a;--muted:#4c625d;--green:#145a4b;--line:#dce5df;--paper:#fff;--bg:#f4f7f1;--wash:#e8f3ec;--alert:#835225;font:16px/1.5 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
@@ -22,6 +22,7 @@ fieldset{min-width:0;border:1px solid var(--line);border-radius:12px;margin:0 0 
 button{cursor:pointer;border:1px solid #a8c0b4;background:var(--wash);color:#104c40;border-radius:8px;padding:8px 13px;font-weight:650}.secondary{background:#fff}.remove{padding:4px 9px;font-size:.83rem}.actions{display:flex;flex-wrap:wrap;gap:8px}
 .result{background:#f0f3ef;border-radius:12px;padding:12px;min-width:0}.result.project{background:var(--wash)}.result span{font-size:.84rem}.result strong{display:block;font-size:clamp(1.05rem,2.7vw,1.7rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .delta{margin:14px 0;padding-bottom:14px;border-bottom:1px solid var(--line)}.delta strong{color:var(--green)}.basis{font-size:.9rem;margin-bottom:12px}
+.region-settings{margin-bottom:14px}.region-settings a,.help a{color:var(--green)}
 table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}thead{color:var(--muted)}th{font-weight:650}
 details{margin-top:16px}summary{cursor:pointer;font-weight:650}details p{font-size:.87rem;margin:10px 0 0}.error{color:#963515;font-size:.92rem;margin-top:12px}.error:empty{display:none}
 footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16px 6px 0;color:var(--green);text-underline-offset:3px}
@@ -33,8 +34,8 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <body>
 <main>
 <header>
-<h1>НДФЛ при продаже недвижимости</h1>
-<p class="muted">Сравните, сколько налога добавит сделка по правилам 2026 года и по законопроекту № 617-9.</p>
+<h1>Налоги при продаже недвижимости</h1>
+<p class="muted">Сравните НДФЛ по правилам 2026 года и по законопроекту № 617-9. Для предпринимательской продажи оцените УСН 6% и 15%.</p>
 <p class="status">Проект прошёл второе чтение 19 ноября 2026 года. Статус расчёта на 22 ноября 2026 года.</p>
 </header>
 <noscript><p class="error">Для расчёта включите JavaScript в браузере.</p></noscript>
@@ -42,6 +43,16 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <form id="calculator" novalidate>
 <section class="panel" aria-labelledby="sale-heading">
 <h2 id="sale-heading">Объекты продажи</h2>
+<div class="field-grid region-settings">
+<label class="field">Регион учёта продавца
+<select id="region"></select></label>
+<label class="field">Год регистрации перехода права
+<select id="year"><option value="2026">2026</option><option value="2027">2027</option></select></label>
+<div class="help wide">
+Выберите регион вашего места жительства на дату регистрации перехода права. При отсутствии места жительства выберите регион учёта по иному основанию. <a href="https://www.garant.ru/products/ipo/prime/doc/413907405/" target="_blank" rel="noopener noreferrer">Разъяснение ФНС и Минфина</a>
+<p id="region-note" style="margin:5px 0 0" aria-live="polite"></p>
+</div>
+</div>
 <div id="objects"></div>
 <div class="actions">
 <button type="button" id="add">Добавить объект</button>
@@ -70,6 +81,24 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 </label>
 </div>
 </section>
+<section class="panel" aria-labelledby="usn-input-heading">
+<h2 id="usn-input-heading">Исходные данные для УСН</h2>
+<p class="help">Этот сценарий применим, если продажа относится к предпринимательской деятельности и продавец применяет УСН. В расчёт входят цены всех введённых объектов, в том числе отмеченных как освобождённые от НДФЛ в сценарии личной продажи.</p>
+<div class="field-grid">
+<label class="field">Прочие доходы на УСН за год, ₽
+<input id="usn-revenue" inputmode="decimal" placeholder="0">
+<span class="help">Без дохода от этой сделки и предъявленного покупателям НДС.</span></label>
+<label class="field">Прочие расходы на УСН за год, ₽
+<input id="usn-expenses" inputmode="decimal" placeholder="0">
+<span class="help">Только расходы, которые учитываются для налога в этом году.</span></label>
+<label class="field">Расходы по сделке для УСН 15%, ₽
+<input id="usn-sale-expenses" inputmode="decimal" placeholder="0">
+<span class="help">Введите сумму, которую можно учесть в этом году. Стоимость, уже списанную в расходы, повторно не включайте.</span></label>
+<label class="field">НДС, включённый в цены продажи, ₽
+<input id="usn-vat" inputmode="decimal" placeholder="0">
+<span class="help">Укажите предъявленный покупателю НДС, если он есть. При продаже жилых домов и участков обычно 0.</span></label>
+</div>
+</section>
 </form>
 <aside>
 <section class="panel" aria-labelledby="result-heading">
@@ -90,13 +119,41 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <summary>Как считается налог</summary>
 <p>Для облагаемого объекта берётся большая сумма из цены продажи и кадастрового минимума. Из неё вычитается доступный вычет или подтверждённые расходы по объекту. Для доли укажите суммы, относящиеся к продаваемой доле, и проверьте доступный размер вычета.</p>
 <p>Налог от продажи равен годовому налогу с продажей минус налог с тех же доходов без продажи. В 2026 году зарплата не участвует в расчёте этой разницы. В проекте пороги общей базы составляют 2,4, 5, 20 и 50 млн ₽. Каждая ставка применяется к своей части базы. Итоги округляются до рубля, суммы по ступеням показаны с копейками при необходимости.</p>
-<p>Расчёт для налогового резидента РФ при личной продаже жилья, садовых домов и участков в одном календарном году. Право на освобождение и региональный кадастровый коэффициент проверяются отдельно. Если в регионе для вашей сделки применяется 1, укажите 1 вместо 0,7.</p>
+<p>Расчёт для налогового резидента РФ при личной продаже жилья, садовых домов и участков в одном календарном году. В обеих колонках берётся коэффициент выбранного года регистрации перехода права. Право на освобождение от НДФЛ проверяется отдельно.</p>
+</details>
+</section>
+<section class="panel" aria-labelledby="usn-heading">
+<h2 id="usn-heading">УСН при предпринимательской продаже</h2>
+<div class="results" aria-live="polite" aria-atomic="true">
+<div class="result"><span>УСН 6% · Доходы</span><strong id="usn-six">-</strong></div>
+<div class="result project"><span>УСН 15% · Доходы минус расходы</span><strong id="usn-fifteen">-</strong></div>
+</div>
+<p class="error" id="usn-error" role="status"></p>
+<p class="basis" style="margin-top:12px">Доход от сделки для УСН <strong id="usn-base">-</strong></p>
+<table aria-label="Годовой налог на УСН с продажей и без продажи">
+<thead><tr><th scope="col">Годовой налог</th><th scope="col">УСН 6%</th><th scope="col">УСН 15%</th></tr></thead>
+<tbody><tr><th scope="row">Без продажи</th><td id="usn-six-before">-</td><td id="usn-fifteen-before">-</td></tr>
+<tr><th scope="row">С продажей</th><td id="usn-six-after">-</td><td id="usn-fifteen-after">-</td></tr></tbody>
+</table>
+<details>
+<summary>Что входит в расчёт УСН</summary>
+<p>Карточки показывают разницу между годовым налогом с продажей и без продажи. Для УСН 15% в каждом расчёте берётся бо́льшая из двух сумм: 15% от разницы между доходами и учитываемыми расходами либо 1% от всех годовых доходов. Если сделка снижает годовой налог, разница будет отрицательной.</p>
+<p>Для УСН берутся фактические доходы от продажи без предъявленного НДС. Кадастровый минимум, имущественный вычет по НДФЛ и освобождение по сроку владения в расчёте УСН не применяются.</p>
+<p>Ставки 6% и 15% базовые. Для конкретной сделки отдельно проверяются право на УСН, региональная ставка, взносы и другие уменьшения, убытки прошлых лет, НДС и возможный пересчёт ранее учтённых расходов и пеней при досрочной продаже основного средства. Для сравнения предполагается, что расчёты с покупателем относятся к одному году.</p>
 </details>
 </section>
 <footer>
 <p>Суммы рассчитываются в браузере и не отправляются на сервер.</p>
 <a href="https://www.nalog.gov.ru/rn77/fl/pay_taxes/income/realty_sell/" target="_blank" rel="noopener noreferrer">ФНС о продаже недвижимости</a>
 <a href="https://sozd.duma.gov.ru/bill/617-9" target="_blank" rel="noopener noreferrer">Карточка № 617-9</a>
+<a href="https://www.nalog.gov.ru/rn86/taxation/taxes/usn/" target="_blank" rel="noopener noreferrer">ФНС об УСН</a>
+<details>
+<summary>Источники региональных коэффициентов</summary>
+<p>Коэффициенты указаны по опубликованным нормам, найденным на 22 ноября 2026 года. Если для вашего региона, категории продавца или объекта предусмотрено особое правило, используйте ручной ввод.</p>
+<p><a href="https://t-j.ru/down-index/" target="_blank" rel="noopener noreferrer">Сводка со ссылками на региональные законы</a>
+<a href="https://rostoblpravo.ru/zakon/2025/11/28/n-374-zs/" target="_blank" rel="noopener noreferrer">Закон Ростовской области</a>
+<a href="https://www.garant.ru/hotlaw/penza/2284861/" target="_blank" rel="noopener noreferrer">Закон Пензенской области</a></p>
+</details>
 </footer>
 </aside>
 </div>
@@ -109,7 +166,8 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <label class="field wide">Название <input data-key="name" maxlength="80" placeholder="Например, квартира"></label>
 <label class="field">Цена продажи, ₽ <input data-key="price" inputmode="decimal" placeholder="0"></label>
 <label class="field">Кадастровая стоимость, ₽ <input data-key="cadastral" inputmode="decimal" placeholder="0"><span class="help">Укажите стоимость, применяемую с 1 января года регистрации перехода права, либо стоимость на дату постановки на учёт для объекта, образованного в этом году.</span></label>
-<label class="field">Кадастровый коэффициент <input data-key="coefficient" inputmode="decimal" value="0,7"></label>
+<label class="field">Кадастровый коэффициент <input data-key="coefficient" inputmode="decimal">
+<span class="help">Пустое поле использует выбранный регион. Для особого случая введите коэффициент вручную.</span></label>
 <label class="field">Уменьшение дохода <select data-key="method"><option value="deduction">Имущественный вычет</option><option value="expense">Подтверждённые расходы</option><option value="none">Без уменьшения</option></select></label>
 <label class="field wide expense" hidden>Подтверждённые расходы, ₽ <input data-key="expense" inputmode="decimal" placeholder="0"></label>
 <label class="field wide check"><input type="checkbox" data-key="exempt"> Доход освобождён от НДФЛ</label>
@@ -122,6 +180,33 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 
 const currentScale = [[2400000, 13], [Infinity, 15]];
 const draftScale = [[2400000, 13], [5000000, 15], [20000000, 18], [50000000, 20], [Infinity, 22]];
+const federalCoefficient = 0.7;
+const regionalThresholdYears = new Map([
+  ["Архангельская область", 2025], ["Астраханская область", 2025],
+  ["Воронежская область", 2026], ["Калининградская область", 2025],
+  ["Краснодарский край", 2025], ["Курганская область", 2026],
+  ["Курская область", 2026], ["Новгородская область", 2026],
+  ["Новосибирская область", 2026], ["Пензенская область", 2027],
+  ["Республика Карелия", 2025], ["Республика Крым", 2025],
+  ["Республика Татарстан", 2025], ["Ростовская область", 2026],
+  ["Санкт-Петербург", 2025], ["Тюменская область", 2026]
+]);
+
+function regionCoefficient(region, year) {
+  return year >= regionalThresholdYears.get(region) ? 1 : federalCoefficient;
+}
+
+function compareUsn(sale, saleExpenses, otherRevenue, otherExpenses) {
+  function annualTax(revenue, expenses) {
+    return {
+      six: Math.round(revenue * 0.06),
+      fifteen: Math.round(Math.max((revenue - expenses) * 0.15, revenue * 0.01))
+    };
+  }
+  const before = annualTax(otherRevenue, otherExpenses);
+  const after = annualTax(otherRevenue + sale, otherExpenses + saleExpenses);
+  return { before, after, six: after.six - before.six, fifteen: after.fifteen - before.fifteen };
+}
 
 function taxByBand(base, scale) {
   let lower = 0;
@@ -163,6 +248,10 @@ const russianNumbers = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2
 const rubles = value => russianNumbers.format(value) + " ₽";
 const objects = byId("objects");
 const inputLimit = 1000000000000;
+const usnInputIds = ["usn-revenue", "usn-expenses", "usn-sale-expenses", "usn-vat"];
+const regionOptions = ["Москва", "Московская область", ...regionalThresholdYears.keys()].sort((a, b) => a.localeCompare(b, "ru"));
+byId("region").add(new Option("Другой регион · федеральный 0,7", ""));
+regionOptions.forEach(name => byId("region").add(new Option(name, name)));
 
 function numeric(input, limit = inputLimit) {
   const raw = input.value.replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
@@ -190,11 +279,15 @@ function addProperty(data = {}) {
 
 function reset(example) {
   objects.replaceChildren();
+  byId("region").value = example ? "Московская область" : "";
+  byId("year").value = "2026";
   byId("deduction").value = "1 000 000";
   byId("salary").value = example ? "3 600 000" : "";
   byId("passive").value = "";
   byId("extra").value = "";
+  usnInputIds.forEach(id => { byId(id).value = ""; });
   if (example) {
+    byId("usn-sale-expenses").value = "4 500 000";
     addProperty({ name: "Жилой дом", price: "5 000 000", cadastral: "4 800 000" });
     addProperty({ name: "Земельный участок", price: "2 000 000", exempt: true });
   } else {
@@ -206,6 +299,15 @@ function reset(example) {
 function update() {
   const form = byId("calculator");
   form.querySelectorAll("[aria-invalid]").forEach(node => node.removeAttribute("aria-invalid"));
+  const coefficient = regionCoefficient(byId("region").value, Number(byId("year").value));
+  const coefficientText = russianNumbers.format(coefficient);
+  const regionNote = byId("region-note");
+  regionNote.textContent = "Коэффициент для расчёта " + coefficientText + ". ";
+  if (!byId("region").value) {
+    regionNote.append("Проверьте закон вашего региона. При отличии укажите своё значение по объекту.");
+  } else if (byId("region").value === "Пензенская область") {
+    regionNote.append("По закону области с 2027 года применяется 1.");
+  }
   const deduction = numeric(byId("deduction"), 1000000);
   const salary = numeric(byId("salary"));
   const passive = numeric(byId("passive"));
@@ -218,14 +320,14 @@ function update() {
     node.querySelector("legend").textContent = "Объект " + (index + 1);
     node.querySelector(".remove").hidden = nodes.length === 1;
     node.querySelector(".expense").hidden = exempt || method !== "expense";
-    for (const key of ["price", "cadastral", "coefficient", "method", "expense"]) field(key).disabled = exempt;
-    if (exempt) return { exempt };
-    const price = numeric(field("price"));
-    const cadastral = numeric(field("cadastral"));
+    for (const key of ["cadastral", "coefficient", "method", "expense"]) field(key).disabled = exempt;
     const coefficientField = field("coefficient");
-    const coefficient = numeric(coefficientField, 1);
-    if (cadastral > 0 && !coefficientField.value.trim()) coefficientField.setAttribute("aria-invalid", "true");
-    return { price, cadastral, coefficient, method, expense: method === "expense" ? numeric(field("expense")) : 0 };
+    coefficientField.placeholder = coefficientText;
+    const price = numeric(field("price"));
+    if (exempt) return { price, exempt };
+    const cadastral = numeric(field("cadastral"));
+    const objectCoefficient = coefficientField.value.trim() ? numeric(coefficientField, 1) : coefficient;
+    return { price, cadastral, coefficient: objectCoefficient, method, expense: method === "expense" ? numeric(field("expense")) : 0 };
   });
   const invalid = Boolean(form.querySelector('[aria-invalid="true"]'));
   const bases = saleBases(properties, deduction);
@@ -244,7 +346,7 @@ function update() {
   };
   for (const [id, amount] of Object.entries(amounts)) byId(id).textContent = invalid ? "-" : amount;
   byId("error").textContent = invalid
-    ? "Проверьте выделенные поля. Коэффициент должен быть от 0 до 1, остаток вычета от 0 до 1 млн ₽."
+    ? "Проверьте выделенные поля НДФЛ. Коэффициент должен быть от 0 до 1, остаток вычета от 0 до 1 млн ₽."
     : "";
   byId("bands").replaceChildren(...draftScale.map(([, rate], index) => {
     const row = document.createElement("tr");
@@ -258,6 +360,22 @@ function update() {
     });
     return row;
   }));
+  const salesPrice = properties.reduce((total, property) => total + property.price, 0);
+  const [usnRevenue, usnExpenses, saleExpenses, vat] = usnInputIds.map(id => numeric(byId(id)));
+  if (vat > salesPrice) byId("usn-vat").setAttribute("aria-invalid", "true");
+  const usnInvalid = usnInputIds.some(id => byId(id).hasAttribute("aria-invalid"))
+    || Boolean(objects.querySelector('[data-key="price"][aria-invalid="true"]'));
+  const usnSale = salesPrice - vat;
+  const usn = compareUsn(usnSale, saleExpenses, usnRevenue, usnExpenses);
+  const usnAmounts = {
+    "usn-base": usnSale, "usn-six": usn.six, "usn-fifteen": usn.fifteen,
+    "usn-six-before": usn.before.six, "usn-fifteen-before": usn.before.fifteen,
+    "usn-six-after": usn.after.six, "usn-fifteen-after": usn.after.fifteen
+  };
+  for (const [id, amount] of Object.entries(usnAmounts)) byId(id).textContent = usnInvalid ? "-" : rubles(amount);
+  byId("usn-error").textContent = usnInvalid
+    ? "Проверьте выделенные поля. НДС в цене не может превышать сумму цен продажи."
+    : "";
 }
 
 byId("calculator").addEventListener("input", update);
