@@ -22,7 +22,7 @@ button,input,select{font:inherit;color:inherit}button,summary{cursor:pointer}but
 .drivers details{margin-top:13px;border-top:1px solid var(--line)}summary{font-weight:600;padding:11px 0;color:var(--ink)}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field{display:block;font-size:.88rem;font-weight:600}.field.wide{grid-column:1/-1}
 input,select{width:100%;min-width:0;background:#fbfaf3;padding:8px;border:1px solid #acbcaf;border-radius:8px;font-variant-numeric:tabular-nums;min-height:41px}input{margin-top:4px}input[aria-invalid=true]{border-color:var(--negative)}
-.footnote{font-size:.84rem}.error{color:#8f382f;font-size:.9rem;min-height:1.5em}.error:empty{display:none}
+.footnote{font-size:.84rem}.capex-note{margin:0 0 10px}.error{color:#8f382f;font-size:.9rem;min-height:1.5em}.error:empty{display:none}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{border-radius:13px;padding:15px;background:var(--tint);min-width:0}.kpi.primary{background:#1d4534;color:white}.kpi span{display:block;font-size:.88rem;font-weight:600}.kpi strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(1.18rem,3vw,2rem);line-height:1.12;letter-spacing:-.045em;margin-top:7px;overflow-wrap:anywhere}.kpi small{display:block;margin-top:5px;color:inherit;font-size:.84rem}.annual-note{font-size:.88rem;margin-top:12px}
 .charts{display:grid;gap:13px}.metric-picker{font-size:.88rem;display:flex;align-items:center;gap:8px}.metric-picker select{width:auto}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}.legend span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:3px;background:var(--green)}.legend span+span::before{background:var(--pale)}
 .chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}.chart-month{padding:0;border:0;background:transparent;border-radius:6px;min-width:0;overflow:hidden}.chart-month[aria-pressed=true]{background:var(--tint);color:var(--ink)}
@@ -64,10 +64,20 @@ input,select{width:100%;min-width:0;background:#fbfaf3;padding:8px;border:1px so
 <label class="field wide">Постоянные расходы, ₽ в месяц<input name="fixedCost" inputmode="decimal" data-group min="0" max="1000000000000"></label>
 <label class="field wide">Переменные расходы, ₽/занятый м² в месяц<input name="variableCost" inputmode="decimal" data-group min="0" max="1000000"></label>
 </div></details>
-<details><summary>Капитальные расходы</summary><div class="fields">
-<label class="field">Сумма CAPEX, ₽<input name="capex" inputmode="decimal" data-group min="0" max="1000000000000"></label>
-<label class="field">Месяц платежа<select name="capexMonth"></select></label>
-</div></details>
+<details open><summary>CAPEX по месяцам</summary>
+<p class="muted footnote capex-note">Укажите общую сумму капитальных платежей в каждом месяце. Пустое поле означает 0 ₽.</p>
+<div class="fields"><label class="field">Январь, ₽<input name="capex1" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Февраль, ₽<input name="capex2" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Март, ₽<input name="capex3" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Апрель, ₽<input name="capex4" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Май, ₽<input name="capex5" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Июнь, ₽<input name="capex6" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Июль, ₽<input name="capex7" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Август, ₽<input name="capex8" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Сентябрь, ₽<input name="capex9" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Октябрь, ₽<input name="capex10" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Ноябрь, ₽<input name="capex11" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Декабрь, ₽<input name="capex12" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label></div></details>
 <p class="error" id="error" role="alert"></p>
 </form>
 <section class="annual panel" aria-label="Годовой итог">
@@ -100,16 +110,16 @@ input,select{width:100%;min-width:0;background:#fbfaf3;padding:8px;border:1px so
 <li>Арендный доход = занятая площадь × месячная ставка. Индексация действует с выбранного месяца. В январе до индексации используется введённая ставка, если индексация выбрана на январь, применяется сразу повышенная или сниженная ставка.</li>
 <li>OPEX = постоянные расходы + занятая площадь × переменные расходы на м².</li>
 <li>NOI (чистый операционный доход) = арендный доход − OPEX. Маржа NOI = NOI ÷ арендный доход.</li>
-<li>Остаток после CAPEX = NOI − запланированный капитальный платёж. Это упрощённый показатель. В модели нет НДС, налогов, финансирования, оборотного капитала, кассовых разрывов и дебиторской задолженности. Доходы и расходы относятся к одному расчётному месяцу.</li>
+<li>Остаток после CAPEX за месяц = NOI за месяц − капитальные платежи за этот месяц. Годовой CAPEX складывается из всех 12 месяцев. Это упрощённый показатель. В модели нет НДС, налогов, финансирования, оборотного капитала, кассовых разрывов и дебиторской задолженности. Доходы и расходы относятся к одному расчётному месяцу.</li>
 </ul></details>
 </div>
 </main>
 <script>
 "use strict";
 const scenarios = {
-  base: {area:28000,startOccupancy:87,endOccupancy:92,rent:1450,indexation:6,indexMonth:7,fixedCost:12500000,variableCost:260,capex:24000000,capexMonth:8},
-  growth: {area:28000,startOccupancy:91,endOccupancy:97,rent:1500,indexation:8,indexMonth:7,fixedCost:12800000,variableCost:275,capex:30000000,capexMonth:8},
-  stress: {area:28000,startOccupancy:84,endOccupancy:73,rent:1350,indexation:0,indexMonth:7,fixedCost:13500000,variableCost:310,capex:32000000,capexMonth:8}
+  base: {area:28000,startOccupancy:87,endOccupancy:92,rent:1450,indexation:6,indexMonth:7,fixedCost:12500000,variableCost:260,monthlyCapex:[0,0,4000000,0,0,0,0,12000000,0,0,8000000,0]},
+  growth: {area:28000,startOccupancy:91,endOccupancy:97,rent:1500,indexation:8,indexMonth:7,fixedCost:12800000,variableCost:275,monthlyCapex:[0,0,5000000,0,8000000,0,0,12000000,0,0,5000000,0]},
+  stress: {area:28000,startOccupancy:84,endOccupancy:73,rent:1350,indexation:0,indexMonth:7,fixedCost:13500000,variableCost:310,monthlyCapex:[0,6000000,0,0,0,8000000,0,12000000,0,0,6000000,0]}
 };
 const months = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const shortMonths = ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"];
@@ -124,7 +134,7 @@ function calculateBudget(drivers) {
     const revenue = occupied*rent;
     const opex = drivers.fixedCost+occupied*drivers.variableCost;
     const noi = revenue-opex;
-    const capex = month===drivers.capexMonth ? drivers.capex : 0;
+    const capex = drivers.monthlyCapex[index];
     return {name,occupancy,rent,revenue,opex,noi,capex,afterCapex:noi-capex};
   });
   const total = rows.reduce((sum,row) => {
@@ -138,6 +148,7 @@ function calculateBudget(drivers) {
 
 const byId = id => document.getElementById(id);
 const form = byId("drivers");
+const capexInputs = Array.from(form.querySelectorAll("[data-capex]"));
 const baseline = calculateBudget(scenarios.base);
 const integer = new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0});
 const decimal = new Intl.NumberFormat("ru-RU",{maximumFractionDigits:1});
@@ -173,15 +184,16 @@ function formatGrouped(input,event) {
 }
 
 function getDrivers() {
-  const values={};
+  const values={monthlyCapex:[]};
   let valid=true;
   for(const field of form.elements) {
     if(!field.name) continue;
-    const value=toNumber(field.value);
+    const monthlyCapex=field.hasAttribute("data-capex");
+    const value=monthlyCapex&&!field.value.trim()?0:toNumber(field.value);
     const invalid=!Number.isFinite(value)||value<Number(field.getAttribute("min")??1)||
       value>Number(field.getAttribute("max")??12)||(field.getAttribute("step")==="1"&&!Number.isInteger(value));
     if(invalid) field.setAttribute("aria-invalid","true"); else field.removeAttribute("aria-invalid");
-    values[field.name]=value;
+    if(monthlyCapex) values.monthlyCapex.push(value); else values[field.name]=value;
     valid=valid&&!invalid;
   }
   return valid?values:null;
@@ -217,7 +229,7 @@ function renderChart() {
 
 function render() {
   const drivers=getDrivers();
-  byId("error").textContent=drivers?"":"Проверьте выделенные поля. Заполняемость должна быть от 0 до 100%, а площадь должна быть больше нуля.";
+  byId("error").textContent=drivers?"":"Проверьте выделенные поля. Заполняемость должна быть от 0 до 100%, площадь должна быть больше нуля, а CAPEX не может быть отрицательным.";
   for(const id of ["comparison","monthly-panel"]) byId(id).hidden=!drivers;
   if(!drivers) {
     currentBudget=null;
@@ -241,10 +253,15 @@ function render() {
 
 function loadScenario(name) {
   selectedScenario=name;
-  for(const [key,value] of Object.entries(scenarios[name])) {
+  const {monthlyCapex,...drivers}=scenarios[name];
+  for(const [key,value] of Object.entries(drivers)) {
     const field=form.elements.namedItem(key);
     field.value=field.hasAttribute("data-group")?integer.format(value).replace(/\s/g," "):String(value);
   }
+  capexInputs.forEach((input,index)=>{
+    const value=monthlyCapex[index];
+    input.value=value?integer.format(value).replace(/\s/g," "):"";
+  });
   for(const button of document.querySelectorAll("[data-scenario]")) button.setAttribute("aria-pressed",String(button.dataset.scenario===name));
   render();
 }
@@ -256,9 +273,7 @@ function exportBudget(budget) {
     ...budget.rows.map(data=>row(data.name,data)),row("За год",budget.total)].join("\r\n");
 }
 
-for(const name of ["indexMonth","capexMonth"]) {
-  months.forEach((month,index)=>form.elements.namedItem(name).add(new Option(month,String(index+1))));
-}
+months.forEach((month,index)=>form.elements.namedItem("indexMonth").add(new Option(month,String(index+1))));
 months.forEach((month,index)=>{
   const button=document.createElement("button");
   button.type="button";
