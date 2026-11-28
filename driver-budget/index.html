@@ -66,42 +66,69 @@ input,select{width:100%;min-width:0;background:#fbfaf3;padding:8px;border:1px so
 </div></details>
 <details open><summary>CAPEX по месяцам</summary>
 <p class="muted footnote capex-note">Укажите общую сумму капитальных платежей в каждом месяце. Пустое поле означает 0 ₽.</p>
-<div class="fields"><label class="field">Январь, ₽<input name="capex1" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Февраль, ₽<input name="capex2" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Март, ₽<input name="capex3" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Апрель, ₽<input name="capex4" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Май, ₽<input name="capex5" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Июнь, ₽<input name="capex6" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Июль, ₽<input name="capex7" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Август, ₽<input name="capex8" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Сентябрь, ₽<input name="capex9" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Октябрь, ₽<input name="capex10" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Ноябрь, ₽<input name="capex11" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label>
-<label class="field">Декабрь, ₽<input name="capex12" inputmode="decimal" data-group data-capex min="0" max="1000000000000" placeholder="0"></label></div></details>
+<div class="fields"><label class="field">Январь, ₽<input name="capex1" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Февраль, ₽<input name="capex2" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Март, ₽<input name="capex3" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Апрель, ₽<input name="capex4" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Май, ₽<input name="capex5" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Июнь, ₽<input name="capex6" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Июль, ₽<input name="capex7" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Август, ₽<input name="capex8" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Сентябрь, ₽<input name="capex9" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Октябрь, ₽<input name="capex10" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Ноябрь, ₽<input name="capex11" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Декабрь, ₽<input name="capex12" inputmode="decimal" data-group data-schedule="monthlyCapex" min="0" max="1000000000000" placeholder="0"></label></div></details>
+<details open><summary>Амортизация и налог на прибыль</summary><div class="fields">
+<label class="field">Амортизация, ₽ в месяц<input name="depreciation" inputmode="decimal" data-group min="0" max="1000000000000"></label>
+<label class="field">Ставка налога, %<input name="taxRate" inputmode="decimal" min="0" max="100"></label>
+</div><p class="muted footnote capex-note">Введите плановую амортизацию за месяц. Новые платежи CAPEX сами по себе её не меняют. <a href="https://www.nalog.gov.ru/create_business/ul/in_progress/profit_tax/step3/">Основная ставка по данным ФНС</a>.</p></details>
+<details><summary>Платежи по налогу на прибыль по месяцам</summary>
+<p class="muted footnote capex-note">Укажите план уплаты отдельно от начисленного налога. В сценариях стоят условные платежи, пустое поле означает 0 ₽.</p>
+<div class="fields"><label class="field">Январь, ₽<input name="taxPaid1" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Февраль, ₽<input name="taxPaid2" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Март, ₽<input name="taxPaid3" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Апрель, ₽<input name="taxPaid4" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Май, ₽<input name="taxPaid5" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Июнь, ₽<input name="taxPaid6" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Июль, ₽<input name="taxPaid7" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Август, ₽<input name="taxPaid8" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Сентябрь, ₽<input name="taxPaid9" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Октябрь, ₽<input name="taxPaid10" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Ноябрь, ₽<input name="taxPaid11" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label>
+<label class="field">Декабрь, ₽<input name="taxPaid12" inputmode="decimal" data-group data-schedule="monthlyTaxPaid" min="0" max="1000000000000" placeholder="0"></label></div></details>
 <p class="error" id="error" role="alert"></p>
 </form>
 <section class="annual panel" aria-label="Годовой итог">
 <div class="kpis" id="annual" aria-live="polite">
-<div class="kpi primary"><span>NOI за год</span><strong id="noi">–</strong><small id="noiMargin"></small></div>
+<div class="kpi primary"><span>Чистая прибыль за год</span><strong id="netProfit">–</strong><small id="accruedTax"></small></div>
+<div class="kpi"><span>NOI за год</span><strong id="noi">–</strong><small id="noiMargin"></small></div>
 <div class="kpi"><span>Арендный доход</span><strong id="revenue">–</strong><small id="occupancy"></small></div>
 <div class="kpi"><span>Операционные расходы</span><strong id="opex">–</strong></div>
-<div class="kpi"><span>После CAPEX</span><strong id="afterCapex">–</strong><small id="capex"></small></div>
+<div class="kpi"><span>После CAPEX, до уплаты налога</span><strong id="afterCapex">–</strong><small id="capex"></small></div>
+<div class="kpi"><span>После CAPEX и уплаты налога</span><strong id="afterTaxPayments">–</strong><small id="taxPaid"></small></div>
 </div>
 <p id="delta" class="annual-note muted"></p>
 </section>
 <section class="panel charts" id="comparison" aria-labelledby="chart-title">
 <div class="section-head"><h2 id="chart-title">Сравнение по месяцам</h2>
-<label class="metric-picker">Показатель<select id="metric"><option value="noi">NOI</option><option value="revenue">Доход</option><option value="afterCapex">После CAPEX</option></select></label></div>
+<label class="metric-picker">Показатель<select id="metric"><option value="netProfit">Чистая прибыль</option><option value="noi">NOI</option><option value="revenue">Доход</option><option value="afterCapex">После CAPEX, до уплаты налога</option><option value="afterTaxPayments">После CAPEX и уплаты налога</option></select></label></div>
 <div class="legend"><span>Текущий расчёт</span><span>Базовый бюджет</span></div>
 <div class="chart" id="chart" role="group" aria-label="Выберите месяц для расшифровки"></div>
 <div id="month-facts" class="month-facts" aria-live="polite"></div>
 </section>
+<section class="panel monthly" id="profit-panel" aria-labelledby="profit-title">
+<h2 id="profit-title">Бюджет доходов и расходов</h2>
+<p class="muted footnote">Суммы в рублях. Налог начисляется нарастающим итогом по упрощённой налоговой базе.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Прибыль по месяцам"><table aria-labelledby="profit-title">
+<thead><tr><th scope="col">Месяц</th><th scope="col">NOI</th><th scope="col">Амортизация</th><th scope="col">Прибыль до налога</th><th scope="col">Начисленный налог</th><th scope="col">Чистая прибыль</th></tr></thead>
+<tbody id="profit-rows"></tbody><tfoot id="profit-total"></tfoot>
+</table></div></section>
 <section class="panel monthly" id="monthly-panel" aria-labelledby="monthly-title">
 <div class="section-head"><h2 id="monthly-title">Помесячный бюджет</h2><button type="button" id="csv">Скачать CSV</button></div>
 <p class="muted footnote">Суммы округлены до рублей. Итоги рассчитаны до округления.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица бюджета по месяцам">
 <table aria-labelledby="monthly-title">
-<thead><tr><th scope="col">Месяц</th><th scope="col">Заполняемость</th><th scope="col">Ставка, ₽/м²</th><th scope="col">Доход, ₽</th><th scope="col">OPEX, ₽</th><th scope="col">NOI, ₽</th><th scope="col">CAPEX, ₽</th><th scope="col">После CAPEX, ₽</th></tr></thead>
+<thead><tr><th scope="col">Месяц</th><th scope="col">Заполняемость</th><th scope="col">Ставка, ₽/м²</th><th scope="col">Доход, ₽</th><th scope="col">OPEX, ₽</th><th scope="col">NOI, ₽</th><th scope="col">CAPEX, ₽</th><th scope="col">После CAPEX до уплаты налога, ₽</th><th scope="col">Уплата налога, ₽</th><th scope="col">После CAPEX и уплаты налога, ₽</th></tr></thead>
 <tbody id="month-rows"></tbody><tfoot id="year-total"></tfoot>
 </table>
 </div></section>
@@ -110,22 +137,28 @@ input,select{width:100%;min-width:0;background:#fbfaf3;padding:8px;border:1px so
 <li>Арендный доход = занятая площадь × месячная ставка. Индексация действует с выбранного месяца. В январе до индексации используется введённая ставка, если индексация выбрана на январь, применяется сразу повышенная или сниженная ставка.</li>
 <li>OPEX = постоянные расходы + занятая площадь × переменные расходы на м².</li>
 <li>NOI (чистый операционный доход) = арендный доход − OPEX. Маржа NOI = NOI ÷ арендный доход.</li>
-<li>Остаток после CAPEX за месяц = NOI за месяц − капитальные платежи за этот месяц. Годовой CAPEX складывается из всех 12 месяцев. Это упрощённый показатель. В модели нет НДС, налогов, финансирования, оборотного капитала, кассовых разрывов и дебиторской задолженности. Доходы и расходы относятся к одному расчётному месяцу.</li>
+<li>Прибыль до налога = NOI − амортизация. Чистая прибыль = прибыль до налога − начисленный налог на прибыль.</li>
+<li>Для модели прибыль до налога принимается за налоговую базу. Налог за месяц рассчитывается как разница между налогом с начала года на конец текущего и предыдущего месяцев. При убытке начисление может уменьшаться, поэтому за отдельный месяц возможна отрицательная сумма. В расчёте нет налоговых корректировок, льгот, переноса прошлых убытков и отложенных налогов.</li>
+<li>Остаток после CAPEX и уплаты налога = NOI − капитальные платежи − запланированные платежи по налогу. Амортизация в этот показатель не входит. График уплаты задаётся вручную. В модели нет НДС, финансирования и оборотного капитала. Доходы и операционные расходы относятся к одному расчётному месяцу.</li>
 </ul></details>
 </div>
 </main>
 <script>
 "use strict";
 const scenarios = {
-  base: {area:28000,startOccupancy:87,endOccupancy:92,rent:1450,indexation:6,indexMonth:7,fixedCost:12500000,variableCost:260,monthlyCapex:[0,0,4000000,0,0,0,0,12000000,0,0,8000000,0]},
-  growth: {area:28000,startOccupancy:91,endOccupancy:97,rent:1500,indexation:8,indexMonth:7,fixedCost:12800000,variableCost:275,monthlyCapex:[0,0,5000000,0,8000000,0,0,12000000,0,0,5000000,0]},
-  stress: {area:28000,startOccupancy:84,endOccupancy:73,rent:1350,indexation:0,indexMonth:7,fixedCost:13500000,variableCost:310,monthlyCapex:[0,6000000,0,0,0,8000000,0,12000000,0,0,6000000,0]}
+  base: {area:28000,startOccupancy:87,endOccupancy:92,rent:1450,indexation:6,indexMonth:7,fixedCost:12500000,variableCost:260,monthlyCapex:[0,0,4000000,0,0,0,0,12000000,0,0,8000000,0],depreciation:6000000,taxRate:25,monthlyTaxPaid:[0,0,0,9000000,0,0,9000000,0,0,9000000,0,0]},
+  growth: {area:28000,startOccupancy:91,endOccupancy:97,rent:1500,indexation:8,indexMonth:7,fixedCost:12800000,variableCost:275,monthlyCapex:[0,0,5000000,0,8000000,0,0,12000000,0,0,5000000,0],depreciation:6000000,taxRate:25,monthlyTaxPaid:[0,0,0,12000000,0,0,12000000,0,0,12000000,0,0]},
+  stress: {area:28000,startOccupancy:84,endOccupancy:73,rent:1350,indexation:0,indexMonth:7,fixedCost:13500000,variableCost:310,monthlyCapex:[0,6000000,0,0,0,8000000,0,12000000,0,0,6000000,0],depreciation:6000000,taxRate:25,monthlyTaxPaid:[0,0,0,3500000,0,0,3500000,0,0,3500000,0,0]}
 };
 const months = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const shortMonths = ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"];
-const metrics = {noi:"NOI",revenue:"Арендный доход",afterCapex:"После CAPEX"};
+const metrics = {netProfit:"Чистая прибыль",noi:"NOI",revenue:"Арендный доход",afterCapex:"После CAPEX, до уплаты налога",afterTaxPayments:"После CAPEX и уплаты налога"};
+const operatingKeys=["revenue","opex","noi","capex","afterCapex","taxPaid","afterTaxPayments"];
+const profitKeys=["noi","depreciation","profitBeforeTax","accruedTax","netProfit"];
 
 function calculateBudget(drivers) {
+  let profitToDate=0;
+  let taxToDate=0;
   const rows = months.map((name,index) => {
     const month = index+1;
     const occupancy = drivers.startOccupancy+(drivers.endOccupancy-drivers.startOccupancy)*index/11;
@@ -135,12 +168,21 @@ function calculateBudget(drivers) {
     const opex = drivers.fixedCost+occupied*drivers.variableCost;
     const noi = revenue-opex;
     const capex = drivers.monthlyCapex[index];
-    return {name,occupancy,rent,revenue,opex,noi,capex,afterCapex:noi-capex};
+    const depreciation=drivers.depreciation;
+    const profitBeforeTax=noi-depreciation;
+    profitToDate+=profitBeforeTax;
+    const cumulativeTax=Math.max(0,profitToDate)*drivers.taxRate/100;
+    const accruedTax=cumulativeTax-taxToDate;
+    taxToDate=cumulativeTax;
+    const taxPaid=drivers.monthlyTaxPaid[index];
+    const afterCapex=noi-capex;
+    return {name,occupancy,rent,revenue,opex,noi,capex,afterCapex,depreciation,profitBeforeTax,accruedTax,
+      netProfit:profitBeforeTax-accruedTax,taxPaid,afterTaxPayments:afterCapex-taxPaid};
   });
   const total = rows.reduce((sum,row) => {
     for (const key of Object.keys(sum)) sum[key]+=row[key];
     return sum;
-  },{occupancy:0,revenue:0,opex:0,noi:0,capex:0,afterCapex:0});
+  },Object.fromEntries(["occupancy",...new Set([...operatingKeys,...profitKeys])].map(key=>[key,0])));
   total.occupancy/=rows.length;
   total.margin=total.revenue ? total.noi/total.revenue*100 : null;
   return {rows,total};
@@ -148,7 +190,10 @@ function calculateBudget(drivers) {
 
 const byId = id => document.getElementById(id);
 const form = byId("drivers");
-const capexInputs = Array.from(form.querySelectorAll("[data-capex]"));
+const schedules = {
+  monthlyCapex: Array.from(form.querySelectorAll('[data-schedule="monthlyCapex"]')),
+  monthlyTaxPaid: Array.from(form.querySelectorAll('[data-schedule="monthlyTaxPaid"]'))
+};
 const baseline = calculateBudget(scenarios.base);
 const integer = new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0});
 const decimal = new Intl.NumberFormat("ru-RU",{maximumFractionDigits:1});
@@ -184,16 +229,16 @@ function formatGrouped(input,event) {
 }
 
 function getDrivers() {
-  const values={monthlyCapex:[]};
+  const values={monthlyCapex:[],monthlyTaxPaid:[]};
   let valid=true;
   for(const field of form.elements) {
     if(!field.name) continue;
-    const monthlyCapex=field.hasAttribute("data-capex");
-    const value=monthlyCapex&&!field.value.trim()?0:toNumber(field.value);
+    const schedule=field.dataset.schedule;
+    const value=schedule&&!field.value.trim()?0:toNumber(field.value);
     const invalid=!Number.isFinite(value)||value<Number(field.getAttribute("min")??1)||
       value>Number(field.getAttribute("max")??12)||(field.getAttribute("step")==="1"&&!Number.isInteger(value));
     if(invalid) field.setAttribute("aria-invalid","true"); else field.removeAttribute("aria-invalid");
-    if(monthlyCapex) values.monthlyCapex.push(value); else values[field.name]=value;
+    if(schedule) values[schedule].push(value); else values[field.name]=value;
     valid=valid&&!invalid;
   }
   return valid?values:null;
@@ -224,52 +269,58 @@ function renderChart() {
   }
   const row=currentBudget.rows[selectedMonth];
   byId("month-facts").innerHTML="<strong>"+row.name+" · "+metrics[metric]+" "+currency(row[metric])+"</strong>"+
-    "<p>База "+currency(base[selectedMonth])+" · Заполняемость "+percent(row.occupancy)+" · CAPEX "+currency(row.capex)+"</p>";
+    "<p>База "+currency(base[selectedMonth])+" · Заполняемость "+percent(row.occupancy)+" · CAPEX "+currency(row.capex)+" · Налог уплачен "+currency(row.taxPaid)+"</p>";
 }
 
 function render() {
   const drivers=getDrivers();
-  byId("error").textContent=drivers?"":"Проверьте выделенные поля. Заполняемость должна быть от 0 до 100%, площадь должна быть больше нуля, а CAPEX не может быть отрицательным.";
-  for(const id of ["comparison","monthly-panel"]) byId(id).hidden=!drivers;
+  byId("error").textContent=drivers?"":"Проверьте выделенные поля. Заполняемость должна быть от 0 до 100%, площадь должна быть больше нуля, ставка налога от 0 до 100%, денежные расходы не могут быть отрицательными.";
+  for(const id of ["comparison","monthly-panel","profit-panel"]) byId(id).hidden=!drivers;
   if(!drivers) {
     currentBudget=null;
-    for(const id of ["noi","revenue","opex","afterCapex"]) byId(id).textContent="–";
-    for(const id of ["noiMargin","occupancy","capex","delta"]) byId(id).textContent="";
+    for(const id of ["netProfit","noi","revenue","opex","afterCapex","afterTaxPayments"]) byId(id).textContent="–";
+    for(const id of ["noiMargin","occupancy","capex","accruedTax","taxPaid","delta"]) byId(id).textContent="";
     return;
   }
   currentBudget=calculateBudget(drivers);
   const {total,rows}=currentBudget;
-  for(const id of ["noi","revenue","opex","afterCapex"]) byId(id).textContent=currency(total[id]);
+  for(const id of ["netProfit","noi","revenue","opex","afterCapex","afterTaxPayments"]) byId(id).textContent=currency(total[id]);
   byId("noiMargin").textContent=total.margin===null?"Маржа не рассчитывается при нулевом доходе":"Маржа "+percent(total.margin);
   byId("occupancy").textContent="Средняя заполняемость "+percent(total.occupancy);
   byId("capex").textContent="CAPEX "+currency(total.capex);
+  byId("accruedTax").textContent="Начисленный налог "+currency(total.accruedTax);
+  byId("taxPaid").textContent="Платежи по налогу "+currency(total.taxPaid);
   const delta=Math.round(total.noi-baseline.total.noi);
   byId("delta").textContent="NOI к базовому бюджету "+(delta>0?"+":"")+currency(delta);
-  const keys=["revenue","opex","noi","capex","afterCapex"];
+  const keys=operatingKeys;
   byId("month-rows").innerHTML=rows.map(row=>rowHtml(row.name,[percent(row.occupancy),integer.format(row.rent),...keys.map(key=>integer.format(row[key]))])).join("");
   byId("year-total").innerHTML=rowHtml("За год",[percent(total.occupancy),"–",...keys.map(key=>integer.format(total[key]))]);
+  byId("profit-rows").innerHTML=rows.map(row=>rowHtml(row.name,profitKeys.map(key=>integer.format(row[key])))).join("");
+  byId("profit-total").innerHTML=rowHtml("За год",profitKeys.map(key=>integer.format(total[key])));
   renderChart();
 }
 
 function loadScenario(name) {
   selectedScenario=name;
-  const {monthlyCapex,...drivers}=scenarios[name];
+  const {monthlyCapex,monthlyTaxPaid,...drivers}=scenarios[name];
   for(const [key,value] of Object.entries(drivers)) {
     const field=form.elements.namedItem(key);
     field.value=field.hasAttribute("data-group")?integer.format(value).replace(/\s/g," "):String(value);
   }
-  capexInputs.forEach((input,index)=>{
-    const value=monthlyCapex[index];
-    input.value=value?integer.format(value).replace(/\s/g," "):"";
-  });
+  for(const [key,values] of Object.entries({monthlyCapex,monthlyTaxPaid})) {
+    schedules[key].forEach((input,index)=>{
+      const value=values[index];
+      input.value=value?integer.format(value).replace(/\s/g," "):"";
+    });
+  }
   for(const button of document.querySelectorAll("[data-scenario]")) button.setAttribute("aria-pressed",String(button.dataset.scenario===name));
   render();
 }
 
 function exportBudget(budget) {
   const row = (label, data) => [label,data.occupancy.toFixed(2).replace(".",","), data.rent===undefined?"":Math.round(data.rent),
-    ...["revenue","opex","noi","capex","afterCapex"].map(key=>Math.round(data[key]))].join(";");
-  return "\uFEFF"+["Месяц;Заполняемость, %;Ставка, ₽/м²;Доход, ₽;OPEX, ₽;NOI, ₽;CAPEX, ₽;После CAPEX, ₽",
+    ...[...operatingKeys,...profitKeys.slice(1)].map(key=>Math.round(data[key]))].join(";");
+  return "\uFEFF"+["Месяц;Заполняемость, %;Ставка, ₽/м²;Доход, ₽;OPEX, ₽;NOI, ₽;CAPEX, ₽;После CAPEX до уплаты налога, ₽;Уплата налога, ₽;После CAPEX и уплаты налога, ₽;Амортизация, ₽;Прибыль до налога, ₽;Начисленный налог, ₽;Чистая прибыль, ₽",
     ...budget.rows.map(data=>row(data.name,data)),row("За год",budget.total)].join("\r\n");
 }
 
