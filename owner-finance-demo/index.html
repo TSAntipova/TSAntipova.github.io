@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Интерактивный кейс финансового директора: платёжный календарь на 13 недель, план-факт и отчёт собственнику.">
+<title>13 недель денег | Демо-кейс Татьяны Антиповой</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#fffdf8;--bg:#f4f1e8;--ink:#213229;--muted:#4d6155;--line:#d8e1d5;--green:#22523d;--soft:#e8efe4;--sage:#a4b9a6;--loss:#903c36;--warm:#f6e8e1;font:16px/1.5 Inter,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#e0ebdd,transparent 45rem),var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:32px 26px 48px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.45rem,7vw,5.1rem);line-height:.99;letter-spacing:-.065em;margin:18px 0 13px}h2{font-size:clamp(1.25rem,3vw,1.75rem);line-height:1.2;letter-spacing:-.032em}h3{font-size:1rem}p+p{margin-top:8px}
+a{color:var(--green);text-underline-offset:3px}.muted{color:var(--muted)}.small{font-size:.875rem}.intro{max-width:780px;margin-bottom:22px}.intro>p{max-width:680px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}.nav a{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:.875rem;font-weight:600;text-decoration:none}
+.layout{display:grid;grid-template-columns:minmax(270px,.88fr) minmax(0,2fr);gap:14px;align-items:start;margin-top:14px}
+.panel{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:19px}.section{margin-top:25px;scroll-margin-top:12px}.section-title p{margin-top:5px}.controls{grid-row:span 2}
+fieldset{margin:11px 0 0;padding:0;border:0;min-width:0}legend{font-weight:600;font-size:.9rem;padding:0}label,select,button{font:inherit}select{margin:6px 0;width:100%;min-height:43px;border-radius:8px;border:1px solid #a7b7aa;background:white;color:var(--ink);padding:8px}label.check{display:flex;gap:8px;align-items:start;margin-top:12px;font-weight:600;font-size:.91rem}.check input{flex:none;width:17px;height:17px;margin:2px 0 0;accent-color:var(--green)}.action-note{margin:4px 0 0 25px}
+button{background:transparent;color:var(--green);border:1px solid #a7b7aa;border-radius:8px;padding:7px 11px;font-size:.88rem;font-weight:600;cursor:pointer}button[aria-pressed=true]{background:var(--soft);color:var(--ink)}:focus-visible{outline:3px solid #3d8069;outline-offset:3px}
+#reset{margin-top:14px}.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.kpi{padding:13px;border-radius:12px;background:var(--soft);min-width:0}.kpi.risk{background:var(--warm);color:#702c28}.kpi>span{display:block;font-size:.82rem;font-weight:600}.kpi>strong{display:block;font-size:clamp(1.2rem,3vw,1.9rem);line-height:1.14;font-variant-numeric:tabular-nums;letter-spacing:-.035em;overflow-wrap:anywhere;margin-top:5px}.summary-line{margin-top:10px}
+.chart-panel{display:grid;gap:9px}.legend{display:flex;flex-wrap:wrap;gap:8px 15px;font-size:.82rem;color:var(--muted)}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--green)}.legend span:nth-child(2)::before{background:var(--sage)}.legend span:nth-child(3)::before{background:var(--loss)}
+.chart{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}.chart button{border:0;padding:0;min-width:0;cursor:pointer}.plot{position:relative;display:block;height:133px}.plot::before{content:"";position:absolute;bottom:var(--zero);left:0;right:0;border-top:1px solid #819485}.bar{position:absolute;left:12%;width:34%;bottom:var(--start);height:var(--size);background:var(--green);border-radius:3px 3px 0 0}.bar.base{left:55%;background:var(--sage)}.bar.loss:not(.base){background:var(--loss)}.week-number{display:block;font-size:.75rem;padding:4px 0}.week-detail{min-height:54px;background:#f0f3ea;border-radius:9px;padding:8px 11px;font-size:.875rem}
+.full{grid-column:1/-1}.scroll{overflow:auto;margin-top:10px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.86rem;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}thead,tfoot{background:var(--soft)}tfoot{font-weight:700}td.loss{color:var(--loss);font-weight:700}summary{cursor:pointer;font-weight:650}.lower-grid,.brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.report{background:#1f4033;color:#f8fbf2;border-color:#1f4033}.report .muted{color:#d0e1d4}.report h3{margin-bottom:5px}.report .summary-line{border-top:1px solid #658378;padding-top:12px}.report a{color:#e1f4e3}
+@media(max-width:800px){main{padding:23px 15px 36px}.layout,.lower-grid,.brief-grid{grid-template-columns:minmax(0,1fr)}.controls{grid-row:auto}.panel{padding:14px}}
+@media(max-width:460px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:first-child{grid-column:1/-1}.chart{gap:1px}.plot{height:100px}.week-number{font-size:.68rem}}
+</style></head>
+<body><main>
+<header class="intro">
+<a class="small" href="/#calculators">Практические инструменты Татьяны Антиповой</a>
+<h1>13 недель денег</h1>
+<p>Крупный покупатель переносит оплату на две недели. Проверьте, когда компании не хватит денег и какие действия перекроют разрыв.</p>
+<p class="muted small">Демо-кейс оптовой компании. Все исходные данные условные. Денежные остатки и прибыль показаны отдельно.</p>
+<nav class="nav" aria-label="Разделы кейса"><a href="#calendar">Платёжный календарь</a><a href="#planfact">План-факт</a><a href="#report">Отчёт собственнику</a></nav>
+</header>
+<noscript><p>Для интерактивного расчёта включите JavaScript.</p></noscript>
+<section class="section" id="calendar" aria-labelledby="calendar-heading">
+<div class="section-title"><h2 id="calendar-heading">Платёжный календарь</h2><p class="muted small">Недели 1–3 закрыты. С 4-й недели меняется прогноз. Начальный остаток 5 млн ₽.</p></div>
+<div class="layout">
+<form class="panel controls" id="controls">
+<h3>Проверьте сценарий</h3>
+<fieldset><legend>Когда поступят 4,8 млн ₽ от покупателя?</legend>
+<select id="receipt-week" aria-label="Неделя оплаты покупателя"><option value="4">4-я неделя · по плану</option><option value="5">5-я неделя</option><option value="6" selected>6-я неделя · задержка на 2 недели</option><option value="7">7-я неделя</option><option value="8">8-я неделя</option><option value="9">9-я неделя</option><option value="10">10-я неделя</option><option value="11">11-я неделя</option><option value="12">12-я неделя</option><option value="13">13-я неделя</option><option value="14">После горизонта прогноза</option></select>
+</fieldset>
+<label class="check"><input type="checkbox" id="defer"> Перенести платёж поставщику</label>
+<p class="muted small action-note">2,4 млн ₽ с 4-й на 7-ю неделю, при согласии поставщика.</p>
+<label class="check"><input type="checkbox" id="advance"> Получить часть оплаты раньше</label>
+<p class="muted small action-note">1,7 млн ₽ от другого покупателя: с 8-й недели на 4-ю.</p>
+<button type="button" id="reset">Вернуть исходный пример</button>
+</form>
+<section class="panel" aria-label="Итоги прогноза">
+<div class="kpis" aria-live="polite">
+<div class="kpi" id="gap-card"><span>Первый кассовый разрыв</span><strong id="first-gap">–</strong></div>
+<div class="kpi"><span>Максимальный дефицит</span><strong id="peak-gap">–</strong></div>
+<div class="kpi"><span>Остаток на 13-й неделе</span><strong id="closing-cash">–</strong></div>
+</div>
+<p class="summary-line muted small" id="cash-summary"></p>
+</section>
+<section class="panel chart-panel" aria-label="График остатков">
+<h3>Остаток денег на конец недели</h3>
+<div class="legend"><span>Ваш сценарий</span><span>Оплата по плану</span><span>Дефицит</span></div>
+<div class="chart" id="chart" role="group" aria-label="Выберите неделю для расшифровки"></div>
+<div class="week-detail" id="week-detail" aria-live="polite"></div>
+</section>
+<details class="panel full"><summary>Все поступления, платежи и остатки по неделям</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Таблица движения денег">
+<table aria-label="Движение денег в рублях"><thead><tr><th scope="col">Неделя</th><th scope="col">На начало</th><th scope="col">Поступления</th><th scope="col">Поставщики</th><th scope="col">Зарплата</th><th scope="col">Налоги</th><th scope="col">Прочие</th><th scope="col">На конец</th></tr></thead><tbody id="cash-body"></tbody></table></div>
+<p class="muted small">Разрыв определяется на конец недели. Платежи внутри недели в этой модели не детализируются.</p></details>
+</div></section>
+<section class="section" id="planfact" aria-labelledby="plan-heading">
+<div class="section-title"><h2 id="plan-heading">План-факт за три закрытые недели</h2><p class="muted small">Операционная прибыль рассчитана по отгрузкам. Даты оплаты меняют календарь, а закрытый план-факт остаётся прежним.</p></div>
+<div class="lower-grid">
+<section class="panel"><h3>Выручка и операционная прибыль</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="План-факт по прибыли"><table aria-label="План-факт в рублях"><thead><tr><th scope="col">Показатель</th><th scope="col">План</th><th scope="col">Факт</th><th scope="col">Разница</th></tr></thead><tbody id="pl-body"></tbody></table></div></section>
+<section class="panel"><h3>Что изменило прибыль</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Факторы отклонения прибыли"><table aria-label="Факторы отклонения в рублях"><thead><tr><th scope="col">Фактор</th><th scope="col">Влияние на прибыль</th></tr></thead><tbody id="bridge-body"></tbody><tfoot id="bridge-total"></tfoot></table></div>
+<p class="muted small">Объём оценивается по плановой марже на единицу. Цена и себестоимость оцениваются на фактическом объёме.</p></section>
+</div></section>
+<section class="section panel report" id="report" aria-labelledby="report-heading">
+<h2 id="report-heading">Отчёт собственнику</h2><p class="muted small">На конец 3-й недели · комментарии обновляются вместе со сценарием</p>
+<div class="brief-grid">
+<div><h3>Деньги на ближайшие недели</h3><p id="report-cash"></p></div>
+<div><h3>Что произошло с прибылью</h3><p id="report-profit"></p></div>
+</div>
+<div class="summary-line"><h3>Решение к согласованию</h3><p id="report-decision" aria-live="polite"></p></div>
+<p class="summary-line"><a href="/#contact">Обсудить финансовую задачу</a></p>
+</section>
+</main>
+<script>
+"use strict";
+// Regular receipts, supplier payments, payroll, taxes and other payments, in thousands of rubles.
+const weeklyOperations=[[2700,2200,1100,0,350],[2600,2100,0,850,350],[2600,2100,1600,0,350],[2400,4200,1500,1000,350],[2550,2300,600,0,350],[2900,2400,0,750,350],[3400,2000,1500,0,350],[4750,2400,0,800,350],[3100,2100,1500,0,350],[3300,2100,0,900,350],[3700,2300,0,0,350],[3600,2400,1500,650,350],[4200,2100,0,0,350]];
+const openingCash=5000000;
+const historicWeeks=3;
+const invoice=4800000;
+const supplierDeferral=2400000;
+const earlierReceipt=1700000;
+
+function forecast({receiptWeek,defer,advance}) {
+  let balance=openingCash;
+  return weeklyOperations.map(([sales,purchases,wages,tax,misc],index)=>{
+    const week=index+1;
+    const opening=balance;
+    const incoming=sales*1000+(week===receiptWeek?invoice:0)
+      +(advance?(week===4?earlierReceipt:week===8?-earlierReceipt:0):0);
+    const suppliers=purchases*1000+(defer?(week===4?-supplierDeferral:week===7?supplierDeferral:0):0);
+    const payroll=wages*1000, taxes=tax*1000, other=misc*1000;
+    balance=opening+incoming-suppliers-payroll-taxes-other;
+    return {week,opening,incoming,suppliers,payroll,taxes,other,balance};
+  });
+}
+
+function summarize(rows) {
+  const projected=rows.slice(historicWeeks);
+  const lowest=projected.reduce((a,b)=>a.balance<=b.balance?a:b);
+  const first=projected.find(row=>row.balance<0);
+  return {first,lowest,peak:Math.max(0,-lowest.balance),end:rows.at(-1).balance};
+}
+
+const plan={volume:840,price:12000,unitCost:7200,fixed:2200000};
+const actual={volume:780,price:11600,unitCost:7450,fixed:2350000};
+function profitAndLoss(d) {
+  const revenue=d.volume*d.price;
+  const costs=d.volume*d.unitCost;
+  return {revenue,costs,fixed:d.fixed,profit:revenue-costs-d.fixed};
+}
+function varianceBridge(plan,actual) {
+  return [
+    ["Объём продаж",(actual.volume-plan.volume)*(plan.price-plan.unitCost)],
+    ["Цена продажи",(actual.price-plan.price)*actual.volume],
+    ["Переменная себестоимость",(plan.unitCost-actual.unitCost)*actual.volume],
+    ["Постоянные расходы",plan.fixed-actual.fixed]
+  ];
+}
+
+const byId=id=>document.getElementById(id);
+const moneyFormat=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0});
+const millionFormat=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:3});
+const rub=value=>moneyFormat.format(value)+" ₽";
+const mln=value=>millionFormat.format(value/1000000)+" млн ₽";
+const signed=value=>(value>0?"+":"")+rub(value);
+const baseRows=forecast({receiptWeek:4,defer:false,advance:false});
+const planPnl=profitAndLoss(plan), actualPnl=profitAndLoss(actual);
+const bridge=varianceBridge(plan,actual);
+const profitDelta=actualPnl.profit-planPnl.profit;
+let selectedWeek=4;
+
+function cells(heading,values) {
+  return '<tr><th scope="row">'+heading+'</th>'+values.map(value=>'<td>'+value+'</td>').join("")+'</tr>';
+}
+
+function renderPlanFact() {
+  const lines=[["Выручка","revenue"],["Переменные расходы","costs"],["Постоянные расходы","fixed"],["Операционная прибыль","profit"]];
+  byId("pl-body").innerHTML=lines.map(([label,key])=>cells(label,[rub(planPnl[key]),rub(actualPnl[key]),signed(actualPnl[key]-planPnl[key])])).join("");
+  byId("bridge-body").innerHTML=bridge.map(([label,value])=>cells(label,[signed(value)])).join("");
+  byId("bridge-total").innerHTML=cells("Общее отклонение", [signed(profitDelta)]);
+  byId("report-profit").textContent="Операционная прибыль за три недели составила "+mln(actualPnl.profit)+" при плане "+mln(planPnl.profit)+". Два крупнейших фактора: снижение цены ("+mln(-bridge[1][1])+") и объёма продаж ("+mln(-bridge[0][1])+"). Сверить скидки по заказам и причины недобора объёма.";
+}
+
+function renderChart(rows) {
+  const limits=[0,...rows.map(row=>row.balance),...baseRows.map(row=>row.balance)];
+  const min=Math.min(...limits), max=Math.max(...limits), range=max-min||1;
+  const zero=-min/range*100;
+  function bar(value,reference) {
+    const bottom=(Math.min(0,value)-min)/range*100;
+    const height=Math.abs(value)/range*100;
+    return '<span class="bar'+(reference?' base':'')+(value<0?' loss':'')+'" style="--start:'+bottom+'%;--size:'+height+'%"></span>';
+  }
+  Array.from(byId("chart").children).forEach((btn,index)=>{
+    const row=rows[index], reference=baseRows[index];
+    btn.setAttribute("aria-pressed",String(row.week===selectedWeek));
+    btn.setAttribute("aria-label","Неделя "+row.week+". Остаток "+rub(row.balance)+". По плану "+rub(reference.balance));
+    btn.innerHTML='<span class="plot" aria-hidden="true" style="--zero:'+zero+'%">'+bar(row.balance,false)+bar(reference.balance,true)+
+      '</span><span class="week-number" aria-hidden="true">'+row.week+'</span>';
+  });
+  const row=rows[selectedWeek-1];
+  const outgoing=row.suppliers+row.payroll+row.taxes+row.other;
+  byId("week-detail").innerHTML="<strong>Неделя "+row.week+" · "+(row.week<=historicWeeks?"факт":"прогноз")+" · остаток "+rub(row.balance)+
+    "</strong><br>Поступления "+rub(row.incoming)+" · Платежи "+rub(outgoing)+" · Остаток по плану "+rub(baseRows[selectedWeek-1].balance);
+}
+
+function nextDecision(scenario,summary) {
+  const actions=[];
+  if(scenario.defer) actions.push("подтвердить перенос "+mln(supplierDeferral)+" поставщику на 7-ю неделю");
+  if(scenario.advance) actions.push("подтвердить раннее поступление "+mln(earlierReceipt)+" на 4-й неделе");
+  if(!summary.first) {
+    return actions.length
+      ?"До начала 4-й недели "+actions.join(" и ")+". При выполнении этих условий минимальный остаток "+mln(summary.lowest.balance)+"."
+      :"Подтвердить с покупателем поступление "+mln(invoice)+" на "+scenario.receiptWeek+"-й неделе. Минимальный остаток по прогнозу "+mln(summary.lowest.balance)+".";
+  }
+  const candidates=[
+    {defer:true,advance:scenario.advance,text:"согласовать перенос платежа поставщику"},
+    {defer:scenario.defer,advance:true,text:"подтвердить раннюю оплату от другого покупателя"},
+    {defer:true,advance:true,text:"согласовать перенос платежа и раннюю оплату"}
+  ];
+  const solution=candidates.map(option=>({option,summary:summarize(forecast({...scenario,...option}))})).find(item=>!item.summary.first);
+  if(solution) return "До 4-й недели "+solution.option.text+". При этом минимальный остаток вырастет до "+mln(solution.summary.lowest.balance)+".";
+  return "Текущий сценарий требует до "+mln(summary.peak)+" дополнительной ликвидности. Уточнить дату оплаты и согласовать график необязательных платежей до "+summary.first.week+"-й недели.";
+}
+
+function renderCash() {
+  const scenario={receiptWeek:Number(byId("receipt-week").value),defer:byId("defer").checked,advance:byId("advance").checked};
+  const rows=forecast(scenario), summary=summarize(rows);
+  byId("gap-card").classList.toggle("risk",Boolean(summary.first));
+  byId("first-gap").textContent=summary.first?"Неделя "+summary.first.week:"Без разрыва";
+  byId("peak-gap").textContent=mln(summary.peak);
+  byId("closing-cash").textContent=mln(summary.end);
+  byId("cash-summary").textContent="Минимальный прогнозный остаток "+mln(summary.lowest.balance)+" на "+summary.lowest.week+"-й неделе.";
+  byId("cash-body").innerHTML=rows.map(row=>{
+    const amounts=[row.opening,row.incoming,row.suppliers,row.payroll,row.taxes,row.other,row.balance];
+    return '<tr><th scope="row">'+row.week+' · '+(row.week<=historicWeeks?'факт':'прогноз')+'</th>'+
+      amounts.map(value=>'<td'+(value<0?' class="loss"':'')+'>'+rub(value)+'</td>').join("")+'</tr>';
+  }).join("");
+  const now=rows[historicWeeks-1].balance;
+  byId("report-cash").textContent="На конец 3-й недели в наличии "+mln(now)+". "+
+    (summary.first?"Первый разрыв на "+summary.first.week+"-й неделе. Максимальная потребность "+mln(summary.peak)+" на "+summary.lowest.week+"-й неделе.":"При выбранных условиях остаток ни разу не уходит в минус.");
+  byId("report-decision").textContent=nextDecision(scenario,summary);
+  renderChart(rows);
+}
+weeklyOperations.forEach((_,index)=>{
+  const btn=document.createElement("button");
+  btn.type="button";
+  btn.addEventListener("click",()=>{selectedWeek=index+1;renderCash()});
+  byId("chart").append(btn);
+});
+byId("controls").addEventListener("change",renderCash);
+byId("controls").addEventListener("submit",event=>event.preventDefault());
+byId("reset").addEventListener("click",()=>{
+  byId("controls").reset();
+  selectedWeek=4;
+  renderCash();
+});
+renderPlanFact();
+renderCash();
+</script>
+</body></html>
