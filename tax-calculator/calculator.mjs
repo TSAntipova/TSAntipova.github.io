@@ -20,6 +20,7 @@ export function calculate(d,p=defaults) {
  const expense=variable+fixed;
  const vatPart=variable*variableVat/100+fixed*fixedVat/100;
  const rows=[];
+ const millions=n=>(n/1000000).toLocaleString('ru-RU')+' млн ₽';
  const modelIncome=prior??0;
  for(const [mode,name,types] of [
    ['ui','УСН «Доходы»',['none','special','standard']],
@@ -35,25 +36,30 @@ export function calculate(d,p=defaults) {
    const reject=(message)=>{ if(status!=='unavailable'){status='unavailable';reason=message} };
    const ask=(message)=>{ if(status==='available'){status='unknown';reason=message} };
    if(isUsn){
-     if(usn==='no'||(prior!==null&&prior>p.usnLimit)) reject('Не выполнены условия УСН');
+     if(staff>130) reject('Средняя численность превышает лимит УСН в 130 сотрудников.');
+     if(usn==='no') reject('В форме указано, что условия применения УСН не выполнены.');
+     if(prior!==null&&prior>p.usnLimit) reject('Доход прошлого года превышает лимит, используемый моделью УСН.');
      if(usn==='unknown') ask('Подтвердите условия УСН');
      if(prior===null) ask('Укажите доход за прошлый год');
-     if(type==='none'&&prior>p.exemption) reject('Превышен лимит освобождения от НДС');
-     if(type!=='none'&&prior!==null&&prior<=p.exemption&&revenue<=p.exemption) reject('Действует освобождение от НДС');
+     if(type==='none'&&prior>p.exemption) reject('Доход прошлого года выше '+millions(p.exemption)+'. НДС применяется с начала года.');
+     if(type==='none'&&prior!==null&&prior<=p.exemption&&revenue>p.exemption) reject('Доход в текущем году превышает '+millions(p.exemption)+'. Для расчёта выберите сценарий УСН с НДС.');
+     if(type!=='none'&&prior!==null&&prior<=p.exemption&&revenue<=p.exemption) reject('Доход прошлого и текущего года не превышает '+millions(p.exemption)+'. Действует освобождение от НДС.');
    }
    if(isAusn){
-     if(ausn==='no'||staff>5||revenue>p.ausnLimit||prior>p.ausnLimit) reject('Не выполнены условия АУСН');
+     if(staff>5) reject('Средняя численность превышает лимит АУСН в 5 сотрудников.');
+     if(revenue>p.ausnLimit||prior>p.ausnLimit) reject('Доход текущего или прошлого года превышает лимит АУСН '+millions(p.ausnLimit)+'.');
+     if(ausn==='no') reject('В форме указано, что условия применения АУСН не выполнены.');
      if(ausn==='unknown'||staff===null||prior===null) ask('Уточните условия АУСН, доход и численность');
    }
    if(mode==='o'&&type==='none'&&osnoExempt!=='yes'){
-     if(osnoExempt==='no') reject('Нет освобождения от НДС');
+     if(osnoExempt==='no') reject('В форме указано, что освобождения от НДС на ОСНО нет.');
      else ask('Уточните основание освобождения от НДС');
    }
    if(mode==='o'&&type==='standard'&&osnoExempt==='yes') ask('Уточните возможность применения стандартного НДС');
    const thresholdCross=isUsn&&((modelIncome<=p.exemption&&revenue>p.exemption)||
      (type==='special'&&modelIncome<=p.vatTier&&revenue>p.vatTier));
    if(thresholdCross&&type==='none') ask('Для сравнения нужен сценарий с переходом на НДС');
-   if(thresholdCross&&type!=='none'&&!months.length) ask('Укажите помесячную выручку для смены ставки');
+   if(thresholdCross&&type!=='none'&&!months.length) ask('Заполните выручку за все 12 месяцев, чтобы определить месяц начала применения НДС или смены ставки.');
    let output=0, vatSales=0, cumulative=0;
    for(const gross of months.length?months:[revenue]){
      let rate=next;
@@ -66,7 +72,7 @@ export function calculate(d,p=defaults) {
      cumulative+=net;
      if(rate===p.vat) vatSales+=gross;
    }
-   if(isUsn&&output>p.usnLimit) reject('Превышен годовой лимит УСН');
+   if(isUsn&&output>p.usnLimit) reject('Доход за текущий год без НДС превышает лимит УСН '+millions(p.usnLimit)+'.');
    const outgoing=revenue-output;
    const share=revenue?vatSales/revenue:0;
    const credit=type==='standard'?(d.credit??vatPart*p.vat/(1+p.vat)*share):0;
