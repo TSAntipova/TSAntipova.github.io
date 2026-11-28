@@ -3,48 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="НДФЛ при продаже недвижимости с региональным коэффициентом и сравнение УСН 6% и 15%.">
-<title>НДФЛ и УСН при продаже недвижимости</title>
+<meta name="description" content="Калькулятор НДФЛ, УСН и госпошлины для сделок с недвижимостью.">
+<title>Калькулятор сделок с недвижимостью | Татьяна Антипова</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#182d2a;--muted:#4c625d;--green:#145a4b;--line:#dce5df;--paper:#fff;--bg:#f4f7f1;--wash:#e8f3ec;--alert:#835225;font:16px/1.5 system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
-main{max-width:1160px;margin:auto;padding:44px 24px 60px}header{max-width:800px;margin-bottom:28px}
-h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.03;letter-spacing:-.045em;margin-bottom:16px}h2{font-size:1.25rem;margin-bottom:14px}h3{font-size:1rem;margin-bottom:10px}
-p{margin-bottom:12px}.muted,.help,footer{color:var(--muted)}.help{font-size:.83rem;display:block;margin-top:5px}.status{font-size:.88rem;color:var(--alert)}
-.layout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:20px;align-items:start}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
-.field-grid,.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}
-.field{display:block;font-size:.92rem;font-weight:600}.field .help{font-weight:400}
-input,select,button{font:inherit;color:inherit}input:not([type=checkbox]),select{width:100%;min-width:0;border:1px solid #b8c9c0;border-radius:8px;background:#fff;padding:9px 10px;margin-top:4px}
-input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;margin:0}.check{display:flex;align-items:center;gap:9px}
-:focus-visible{outline:3px solid #4d9484;outline-offset:3px}[aria-invalid=true]{border-color:#9a3412!important}
-fieldset{min-width:0;border:1px solid var(--line);border-radius:12px;margin:0 0 12px;padding:12px}legend{padding:0 6px;font-weight:700}.property-actions{display:flex;justify-content:flex-end;margin-bottom:5px}
-button{cursor:pointer;border:1px solid #a8c0b4;background:var(--wash);color:#104c40;border-radius:8px;padding:8px 13px;font-weight:650}.secondary{background:#fff}.remove{padding:4px 9px;font-size:.83rem}.actions{display:flex;flex-wrap:wrap;gap:8px}
-.result{background:#f0f3ef;border-radius:12px;padding:12px;min-width:0}.result.project{background:var(--wash)}.result span{font-size:.84rem}.result strong{display:block;font-size:clamp(1.05rem,2.7vw,1.7rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.delta{margin:14px 0;padding-bottom:14px;border-bottom:1px solid var(--line)}.delta strong{color:var(--green)}.basis{font-size:.9rem;margin-bottom:12px}
-.region-settings{margin-bottom:14px}.region-settings a,.help a{color:var(--green)}
-table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}thead{color:var(--muted)}th{font-weight:650}
-details{margin-top:16px}summary{cursor:pointer;font-weight:650}details p{font-size:.87rem;margin:10px 0 0}.error{color:#963515;font-size:.92rem;margin-top:12px}.error:empty{display:none}
-footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16px 6px 0;color:var(--green);text-underline-offset:3px}
-[hidden]{display:none!important}
-@media(max-width:780px){main{padding:30px 15px 40px}.layout{grid-template-columns:1fr}.panel{padding:15px}.layout aside{grid-row:1}.result strong{font-size:1.35rem}}
-@media(max-width:375px){.field-grid{grid-template-columns:1fr}.result strong{font-size:1.1rem}}
-#gosposhlina [hidden]{display:none}#gosposhlina .results{margin-top:14px}#fee-message:empty{display:none}#fee-difference{margin:0}
+:root{
+  color-scheme:light;--ink:#213229;--muted:#506256;--green:#214c39;--line:#dce3d9;
+  --paper:#fffdf8;--bg:#f5f3eb;--wash:#e5eee4;--alert:#963515;
+  font:16px/1.5 Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:1216px;margin:auto;padding:44px 28px 48px}
+header{max-width:760px;margin-bottom:26px}
+h1,h2,p{margin-top:0}
+h1{font-size:clamp(2rem,4.4vw,2.5rem);line-height:1.12;letter-spacing:-.04em;margin:18px 0 10px}
+h2{font-size:1.22rem;line-height:1.3;letter-spacing:-.022em;margin-bottom:16px}
+a{color:var(--green);text-underline-offset:3px}
+.home-link{font-size:.9rem;font-weight:600}
+.muted,.help,footer{color:var(--muted)}
+.help{font-size:.875rem;font-weight:400;display:block;margin-top:5px}
+.help summary{color:var(--green)}
+.tablist{display:flex;flex-wrap:wrap;gap:5px;padding:5px;margin:0 0 20px;background:#ebece3;border:1px solid var(--line);border-radius:13px;width:fit-content;max-width:100%}
+.tablist a{border-radius:9px;padding:9px 15px;font-size:.94rem;font-weight:600;text-decoration:none}
+.tablist a[aria-selected=true]{background:var(--green);color:#fff}
+.layout{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:20px;align-items:start}
+.stack,.result-panel{min-width:0}
+.stack>*+*{margin-top:14px}
+.result-panel{position:sticky;top:16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 4px 14px #23352808}
+.field-grid,.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.wide{grid-column:1/-1}
+.field{display:block;min-width:0;font-size:.94rem;font-weight:600}
+input,select,button{font:inherit;color:inherit}
+input:not([type=checkbox]),select{width:100%;min-width:0;border:1px solid #a8b9ad;border-radius:9px;background:#fff;padding:9px 10px;margin-top:5px;font-weight:400}
+input:disabled{background:#f2f1eb}
+input[type=checkbox]{accent-color:var(--green);width:1.05rem;height:1.05rem;margin:0;flex:none}
+.check{display:flex;align-items:center;gap:9px;font-size:.94rem}
+:focus-visible{outline:3px solid #428773;outline-offset:3px}
+[aria-invalid=true]{border-color:var(--alert)!important}
+fieldset{min-width:0;border:1px solid var(--line);background:#fbfaf4;border-radius:12px;margin:0 0 12px;padding:13px}
+legend{padding:0 6px;font-weight:700}
+.property-actions{display:flex;justify-content:flex-end;margin-bottom:5px}
+button{cursor:pointer;border:1px solid var(--green);background:var(--green);color:#fff;border-radius:9px;padding:8px 12px;font-weight:600;font-size:.9rem}
+.secondary{background:transparent;color:var(--green);border-color:#a8b9ad}
+.remove{padding:4px 9px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.result{display:flex;flex-direction:column;justify-content:space-between;gap:9px;background:#f0f1e9;border-radius:13px;padding:14px;min-width:0}
+.result.project{background:var(--wash)}
+.result span{font-size:.875rem;font-weight:600}
+.result strong{display:block;font-size:clamp(1.2rem,2.35vw,1.85rem);line-height:1.14;color:var(--green);letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.delta,.basis{font-size:.9rem;margin:12px 0 0}
+.delta{padding:10px 0;border-bottom:1px solid var(--line)}
+.delta strong,.basis strong{font-variant-numeric:tabular-nums}
+.region-settings{margin-bottom:16px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead{color:var(--muted)}
+th{font-weight:600}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600}
+details p{font-size:.875rem;margin:10px 0 0}
+details .field-grid{margin-top:12px}
+.panel>summary{font-size:1rem}
+.error,.status{color:var(--alert);font-size:.9rem;margin-top:12px}
+.error:empty,.status:empty{display:none}
+footer{font-size:.875rem;margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+footer a{display:inline-block;margin:0 16px 6px 0}
+[hidden],#usn .ndfl-only{display:none!important}
+#fee-difference{margin:0}
+#fee-copy{margin-bottom:14px}
+@media(max-width:800px){
+  main{padding:27px 16px 36px}
+  .layout{grid-template-columns:1fr;gap:14px}
+  .result-panel{position:static}
+  .panel{padding:17px}
+  .result strong{font-size:1.5rem}
+}
+@media(max-width:510px){
+  .tablist{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tablist a{text-align:center;padding:8px 3px;font-size:.84rem}
+  .field-grid{grid-template-columns:1fr}
+  .result{padding:11px}
+  .result span{font-size:.8rem}
+  .result strong{font-size:1.25rem}
+}
 </style>
 </head>
 <body>
 <main>
 <header>
-<h1>Налоги при продаже недвижимости</h1>
-<p class="muted">Рассчитайте НДФЛ по правилам 2026 года. Для предпринимательской продажи оцените УСН 6% и 15%.</p>
-<a href="#gosposhlina">Рассчитать госпошлину за регистрацию</a>
+<a class="home-link" href="/#calculators">Калькуляторы Татьяны Антиповой</a>
+<h1>Калькулятор сделок с недвижимостью</h1>
+<p class="muted">Оцените налог при продаже или госпошлину за регистрацию.</p>
 </header>
+<nav class="tablist" aria-label="Виды расчёта" role="tablist">
+<a href="#ndfl" id="tab-ndfl" role="tab" aria-controls="ndfl" aria-selected="true">НДФЛ при продаже</a>
+<a href="#usn" id="tab-usn" role="tab" aria-controls="usn" aria-selected="false" tabindex="-1">УСН 6% и 15%</a>
+<a href="#gosposhlina" id="tab-gosposhlina" role="tab" aria-controls="gosposhlina" aria-selected="false" tabindex="-1">Госпошлина</a>
+</nav>
 <noscript><p class="error">Для расчёта включите JavaScript в браузере.</p></noscript>
-<div class="layout">
 <form id="calculator" novalidate>
-<section class="panel" aria-labelledby="sale-heading">
+<section class="layout" id="ndfl" role="tabpanel" aria-labelledby="tab-ndfl">
+<div class="stack" id="ndfl-fields">
+<section class="panel" id="sale-panel" aria-labelledby="sale-heading">
 <h2 id="sale-heading">Объекты продажи</h2>
-<div class="field-grid region-settings">
+<div class="field-grid region-settings ndfl-only">
 <label class="field">Регион учёта продавца
 <select id="region"></select></label>
 <label class="field">Год регистрации перехода права
@@ -60,13 +127,13 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <button type="button" class="secondary" id="example">Загрузить пример</button>
 <button type="button" class="secondary" id="clear">Очистить</button>
 </div>
-<label class="field" style="margin-top:14px">Доступный остаток вычета за год, ₽
+<label class="field ndfl-only" style="margin-top:14px">Доступный остаток вычета за год, ₽
 <input id="deduction" inputmode="decimal" data-money value="1 000 000">
 <span class="help">Общий лимит для жилых и садовых домов, квартир, комнат и участков. Укажите остаток после других сделок, если часть лимита уже использована.</span>
 </label>
 </section>
-<section class="panel" aria-labelledby="income-heading">
-<h2 id="income-heading">Другие доходы за тот же год</h2>
+<details class="panel">
+<summary>Другие доходы за тот же год</summary>
 <div class="field-grid">
 <label class="field wide">Основная облагаемая база, ₽
 <input id="salary" inputmode="decimal" data-money placeholder="0">
@@ -81,7 +148,35 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <span class="help">Укажите сумму, если такой доход есть и он не включён в предыдущие поля.</span>
 </label>
 </div>
+</details>
+</div>
+<section class="panel result-panel" aria-labelledby="result-heading">
+<h2 id="result-heading">НДФЛ, который добавит продажа</h2>
+<div class="results" aria-live="polite" aria-atomic="true">
+<div class="result"><span>Правила 2026 года</span><strong id="old">-</strong></div>
+<div class="result project"><span>По проекту № 617-9</span><strong id="draft">-</strong></div>
+</div>
+<p class="error" id="error" role="status"></p>
+<p class="delta">Разница по проекту <strong id="delta">-</strong></p>
+<p class="basis">Облагаемая база по сделке <strong id="base">-</strong><br>
+Другие базы для шкалы проекта <strong id="other">-</strong></p>
+<details>
+<summary>Налог по ставкам</summary>
+<table aria-label="Налог от продажи по ступеням шкалы">
+<thead><tr><th scope="col">Ставка</th><th scope="col">2026</th><th scope="col">Проект</th></tr></thead>
+<tbody id="bands"></tbody>
+</table>
+</details>
+<details>
+<summary>Как считается налог</summary>
+<p>Для облагаемого объекта берётся большая сумма из цены продажи и кадастрового минимума. Из неё вычитается доступный вычет или подтверждённые расходы по объекту. Для доли укажите суммы, относящиеся к продаваемой доле, и проверьте доступный размер вычета.</p>
+<p>Налог от продажи равен годовому налогу с продажей минус налог с тех же доходов без продажи. В 2026 году зарплата не участвует в расчёте этой разницы. В проекте пороги общей базы составляют 2,4, 5, 20 и 50 млн ₽. Каждая ставка применяется к своей части базы. Итоги округляются до рубля, суммы по ступеням показаны с копейками при необходимости.</p>
+<p>Расчёт для налогового резидента РФ при личной продаже жилья, садовых домов и участков в одном календарном году. В обеих колонках берётся коэффициент выбранного года регистрации перехода права. Право на освобождение от НДФЛ проверяется отдельно.</p>
+</details>
 </section>
+</section>
+<section class="layout" id="usn" role="tabpanel" aria-labelledby="tab-usn" hidden>
+<div class="stack" id="usn-fields">
 <section class="panel" aria-labelledby="usn-input-heading">
 <h2 id="usn-input-heading">Исходные данные для УСН</h2>
 <p class="help">Этот сценарий применим, если продажа относится к предпринимательской деятельности и продавец применяет УСН. В расчёт входят цены всех введённых объектов, в том числе отмеченных как освобождённые от НДФЛ в сценарии личной продажи.</p>
@@ -100,30 +195,8 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <span class="help">Укажите предъявленный покупателю НДС, если он есть. При продаже жилых домов и участков обычно 0.</span></label>
 </div>
 </section>
-</form>
-<aside>
-<section class="panel" aria-labelledby="result-heading">
-<h2 id="result-heading">НДФЛ, который добавит продажа</h2>
-<div class="results" aria-live="polite" aria-atomic="true">
-<div class="result"><span>Правила 2026 года</span><strong id="old">-</strong></div>
-<div class="result project"><span>По проекту № 617-9</span><strong id="draft">-</strong></div>
 </div>
-<p class="error" id="error" role="status"></p>
-<p class="delta">Разница по проекту <strong id="delta">-</strong></p>
-<p class="basis">Облагаемая база по сделке <strong id="base">-</strong><br>
-Другие базы для шкалы проекта <strong id="other">-</strong></p>
-<table aria-label="Налог от продажи по ступеням шкалы">
-<thead><tr><th scope="col">Ставка</th><th scope="col">2026</th><th scope="col">Проект</th></tr></thead>
-<tbody id="bands"></tbody>
-</table>
-<details>
-<summary>Как считается налог</summary>
-<p>Для облагаемого объекта берётся большая сумма из цены продажи и кадастрового минимума. Из неё вычитается доступный вычет или подтверждённые расходы по объекту. Для доли укажите суммы, относящиеся к продаваемой доле, и проверьте доступный размер вычета.</p>
-<p>Налог от продажи равен годовому налогу с продажей минус налог с тех же доходов без продажи. В 2026 году зарплата не участвует в расчёте этой разницы. В проекте пороги общей базы составляют 2,4, 5, 20 и 50 млн ₽. Каждая ставка применяется к своей части базы. Итоги округляются до рубля, суммы по ступеням показаны с копейками при необходимости.</p>
-<p>Расчёт для налогового резидента РФ при личной продаже жилья, садовых домов и участков в одном календарном году. В обеих колонках берётся коэффициент выбранного года регистрации перехода права. Право на освобождение от НДФЛ проверяется отдельно.</p>
-</details>
-</section>
-<section class="panel" aria-labelledby="usn-heading">
+<section class="panel result-panel" aria-labelledby="usn-heading">
 <h2 id="usn-heading">УСН при предпринимательской продаже</h2>
 <div class="results" aria-live="polite" aria-atomic="true">
 <div class="result"><span>УСН 6% · Доходы</span><strong id="usn-six">-</strong></div>
@@ -143,10 +216,14 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <p>Ставки 6% и 15% базовые. Для конкретной сделки отдельно проверяются право на УСН, региональная ставка, взносы и другие уменьшения, убытки прошлых лет, НДС и возможный пересчёт ранее учтённых расходов и пеней при досрочной продаже основного средства. Для сравнения предполагается, что расчёты с покупателем относятся к одному году.</p>
 </details>
 </section>
-<section class="panel" id="gosposhlina" aria-labelledby="fee-heading">
+</section>
+</form>
+<section class="layout" id="gosposhlina" role="tabpanel" aria-labelledby="tab-gosposhlina" hidden>
+<section class="panel" aria-labelledby="fee-heading">
 <h2 id="fee-heading">Госпошлина за регистрацию недвижимости</h2>
 <p class="muted">Сравните действующие тарифы 2026 года и тарифы на 2027 год по проекту № 617-9. Расчёт для одного объекта и одного заявителя.</p>
 <form id="fee-form" novalidate>
+<button id="fee-copy" class="secondary" type="button" hidden>Подставить данные объекта продажи</button>
 <div class="field-grid">
 <label class="field">Заявитель
 <select id="fee-applicant"><option value="person">Физическое лицо / ИП</option><option value="company">Организация</option></select>
@@ -174,6 +251,9 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 </div>
 <p id="fee-message" class="status" role="status"></p>
 </form>
+</section>
+<section class="panel result-panel" aria-labelledby="fee-result-heading">
+<h2 id="fee-result-heading">Сравнение госпошлины</h2>
 <div class="results" aria-live="polite" aria-atomic="true">
 <div class="result"><span>2026 · действующие тарифы</span><strong id="fee-current">-</strong></div>
 <div class="result project"><span>2027 · по проекту № 617-9</span><strong id="fee-proposed">-</strong></div>
@@ -186,6 +266,7 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <p>Для физлиц по подп. 24 и 24.1 действуют отдельные тарифы за участки для ИЖС, ЛПХ, садоводства и огородничества для собственных нужд, индивидуального гаражного строительства, деятельности КФХ и за объекты на таких участках. Для долей, нескольких заявителей и льгот расчёт уточняется отдельно.</p>
 <p><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/7f6aa2a30ed6c4b39a5890e07c7494d9c278b8ea/" target="_blank" rel="noopener noreferrer">Статья 333.33 НК РФ</a> · <a href="https://sozd.duma.gov.ru/bill/617-9" target="_blank" rel="noopener noreferrer">Карточка проекта № 617-9</a></p>
 </details>
+</section>
 </section>
 <footer>
 <p>Суммы рассчитываются в браузере и не отправляются на сервер.</p>
@@ -200,8 +281,6 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <a href="https://www.garant.ru/hotlaw/penza/2284861/" target="_blank" rel="noopener noreferrer">Закон Пензенской области</a></p>
 </details>
 </footer>
-</aside>
-</div>
 </main>
 <template id="property">
 <fieldset>
@@ -210,13 +289,16 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <div class="field-grid">
 <label class="field wide">Название <input data-key="name" maxlength="80" placeholder="Например, квартира"></label>
 <label class="field">Цена продажи, ₽ <input data-key="price" inputmode="decimal" data-money placeholder="0"></label>
-<label class="field">Кадастровая стоимость, ₽ <input data-key="cadastral" inputmode="decimal" data-money placeholder="0"><span class="help">Укажите стоимость, применяемую с 1 января года регистрации перехода права, либо стоимость на дату постановки на учёт для объекта, образованного в этом году.</span></label>
-<label class="field">Кадастровый коэффициент <input data-key="coefficient" inputmode="decimal">
-<span class="help">Пустое поле использует выбранный регион. Для особого случая введите коэффициент вручную.</span></label>
-<label class="field">Уменьшение дохода <select data-key="method"><option value="deduction">Имущественный вычет</option><option value="expense">Подтверждённые расходы</option><option value="none">Без уменьшения</option></select></label>
-<label class="field wide expense" hidden>Подтверждённые расходы, ₽ <input data-key="expense" inputmode="decimal" data-money placeholder="0"></label>
-<label class="field wide check"><input type="checkbox" data-key="exempt"> Доход освобождён от НДФЛ</label>
-<span class="help wide property-summary"></span>
+<label class="field ndfl-only">Кадастровая стоимость, ₽ <input data-key="cadastral" inputmode="decimal" data-money placeholder="0"><span class="help">Укажите стоимость, применяемую с 1 января года регистрации перехода права, либо стоимость на дату постановки на учёт для объекта, образованного в этом году.</span></label>
+<details class="wide ndfl-only help">
+<summary>Указать кадастровый коэффициент вручную</summary>
+<label class="field">Коэффициент <input data-key="coefficient" inputmode="decimal">
+<span class="help">Если оставить поле пустым, применяется коэффициент выбранного региона.</span></label>
+</details>
+<label class="field ndfl-only">Уменьшение дохода <select data-key="method"><option value="deduction">Имущественный вычет</option><option value="expense">Подтверждённые расходы</option><option value="none">Без уменьшения</option></select></label>
+<label class="field wide expense ndfl-only" hidden>Подтверждённые расходы, ₽ <input data-key="expense" inputmode="decimal" data-money placeholder="0"></label>
+<label class="field wide check ndfl-only"><input type="checkbox" data-key="exempt"> Доход освобождён от НДФЛ</label>
+<span class="help wide property-summary ndfl-only"></span>
 </div>
 </fieldset>
 </template>
@@ -534,6 +616,80 @@ byId("fee-form").addEventListener("input", event => {
 });
 byId("fee-form").addEventListener("submit", event => event.preventDefault());
 updateRegistrationFee();
+
+
+const tabList = document.querySelector('[role="tablist"]');
+const calculationTabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+const salePanel = byId("sale-panel");
+const feeCopy = byId("fee-copy");
+
+function sharedFeeInputs() {
+  if (objects.children.length !== 1) return [];
+  return ["cadastral", "price"].map(key => objects.querySelector('[data-key="' + key + '"]'));
+}
+
+function showCalculation(id) {
+  const current = calculationTabs.find(tab => tab.getAttribute("aria-controls") === id) ?? calculationTabs[0];
+  for (const tab of calculationTabs) {
+    const selected = tab === current;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    byId(tab.getAttribute("aria-controls")).hidden = !selected;
+  }
+  if (id === "gosposhlina") {
+    feeCopy.hidden = !sharedFeeInputs().some(input => input.value.trim());
+    return;
+  }
+  const destination = byId(id === "usn" ? "usn-fields" : "ndfl-fields");
+  if (salePanel.parentElement !== destination) destination.prepend(salePanel);
+}
+
+function activateCalculation(tab) {
+  const id = tab.getAttribute("aria-controls");
+  if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+  showCalculation(id);
+}
+
+tabList.addEventListener("click", event => {
+  const tab = event.target.closest('[role="tab"]');
+  if (!tab || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  activateCalculation(tab);
+});
+
+tabList.addEventListener("keydown", event => {
+  const start = calculationTabs.indexOf(event.target);
+  if (start < 0) return;
+  const count = calculationTabs.length;
+  const positions = { ArrowLeft: (start - 1 + count) % count, ArrowRight: (start + 1) % count, Home: 0, End: count - 1 };
+  if (!Object.hasOwn(positions, event.key)) return;
+  event.preventDefault();
+  const tab = calculationTabs[positions[event.key]];
+  activateCalculation(tab);
+  tab.focus();
+});
+
+function showLocationCalculation() {
+  showCalculation(location.hash.slice(1));
+}
+
+window.addEventListener("hashchange", showLocationCalculation);
+window.addEventListener("popstate", showLocationCalculation);
+
+feeCopy.addEventListener("click", () => {
+  const [cadastral, price] = sharedFeeInputs();
+  if (!cadastral || !price) return;
+  if (cadastral.value.trim() && !byId("fee-cadastral").value.trim()) {
+    byId("fee-cadastral").value = cadastral.value;
+    byId("fee-no-cadastral").checked = false;
+  }
+  if (price.value.trim() && !byId("fee-price").value.trim()) {
+    byId("fee-price").value = price.value;
+    byId("fee-no-price").checked = false;
+  }
+  updateRegistrationFee();
+});
+showLocationCalculation();
 </script>
 </body>
 </html>
