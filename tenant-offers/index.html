@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Сравнение двух арендных предложений по денежному результату первого года.">
+<title>Какого арендатора выбрать? | Татьяна Антипова</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/report-demo.css">
+</head><body><main><header><a class="note" href="/#calculators">Практические инструменты Татьяны Антиповой</a>
+<h1>Какого арендатора выбрать?</h1><p>Два предложения на одно помещение. Сравните денежный результат первых 12 месяцев и срок, когда одно предложение обгоняет другое.</p>
+<p class="note muted">Учебный кейс. Ставки без НДС, эксплуатационных платежей и процентной аренды.</p></header>
+<noscript><p>Для расчёта включите JavaScript.</p></noscript>
+<form id="offers-form" novalidate><section class="panel"><label class="field">Площадь помещения, м²<input type="number" id="area" min="1" max="100000" step="1" value="720"></label>
+<div class="layout" id="offer-fields"></div><div class="actions"><button type="reset">Вернуть исходный пример</button></div>
+<p id="offer-error" class="note bad" role="alert"></p></section></form>
+<div class="layout"><section class="panel" aria-labelledby="offer-result-heading">
+<h2 id="offer-result-heading">Результат первого года</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Итог двух предложений"><table aria-labelledby="offer-result-heading">
+<thead><tr><th scope="col">Показатель</th><th scope="col">Арендатор А</th><th scope="col">Арендатор Б</th></tr></thead><tbody id="offer-results"></tbody></table></div>
+<p class="note muted">Ставка не индексируется. Вложения собственника условно оплачиваются в первый месяц. Накопленный результат считается без дисконтирования.</p></section>
+<section class="panel owner" aria-labelledby="offer-owner"><h2 id="offer-owner">Вывод по сделке</h2><p id="offer-insight" aria-live="polite"></p>
+<p><a href="/rent-roll-demo/">Перейти к отчёту по арендаторам</a></p></section>
+<details class="panel full"><summary>Помесячная аренда и накопленный результат</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="Сравнение по месяцам"><table aria-label="Помесячный итог">
+<thead><tr><th scope="col">Месяц</th><th scope="col">Аренда А</th><th scope="col">Аренда Б</th><th scope="col">Накопленный итог А</th><th scope="col">Накопленный итог Б</th></tr></thead><tbody id="offer-months"></tbody></table></div>
+</details></div></main><script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0});
+const df=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2});
+const rub=n=>nf.format(n)+" ₽";
+const mln=n=>df.format(n/1000000)+" млн ₽";
+const signed=n=>(n>0?"+":"")+rub(n);
+function row(label,values,total=false){
+ return '<tr'+(total?' class="total"':'')+'><th scope="row">'+label+'</th>'+values.map(v=>'<td>'+v+'</td>').join("")+'</tr>';
+}
+function validNumber(input,integer=false){
+ const n=input.valueAsNumber;
+ const ok=Number.isFinite(n)&&n>=Number(input.min)&&n<=Number(input.max)&&(!integer||Number.isInteger(n));
+ if(ok)input.removeAttribute("aria-invalid");else input.setAttribute("aria-invalid","true");
+ return ok;
+}
+const offerInputs=[
+ {key:"rate",label:"Ставка, ₽/м² в месяц",a:2200,b:2950,max:1000000},
+ {key:"vacancy",label:"Простой до открытия, месяцев",a:0,b:2,max:12,months:true},
+ {key:"freeMonths",label:"Арендные каникулы после открытия, месяцев",a:1,b:2,max:12,months:true},
+ {key:"fitout",label:"Вложения собственника, тыс. ₽",a:400,b:1600,max:1000000}
+];
+byId("offer-fields").innerHTML=["a","b"].map(id=>'<fieldset class="panel"><legend>Арендатор '+(id==="a"?"А":"Б")+'</legend><div class="fields">'+
+ offerInputs.map(d=>'<label class="field">'+d.label+'<input id="'+id+'-'+d.key+'" type="number" min="0" max="'+d.max+'" step="'+(d.months?"1":"any")+'" value="'+d[id]+'"></label>').join("")+
+ '</div></fieldset>').join("");
+function evaluate(area,offer){
+ let cumulative=0;
+ const months=Array.from({length:12},(_,i)=>{
+   const billed=i>=offer.vacancy+offer.freeMonths;
+   const rent=billed?area*offer.rate:0;
+   cumulative+=rent-(i===0?offer.fitout*1000:0);
+   return {rent,cumulative};
+ });
+ return {months,billedMonths:Math.max(0,12-offer.vacancy-offer.freeMonths),rent:months.reduce((sum,month)=>sum+month.rent,0),
+   investment:offer.fitout*1000,net:months.at(-1).cumulative};
+}
+function render(){
+ const area=byId("area");
+ let valid=validNumber(area,true);
+ const inputs=["a","b"].map(id=>{
+   const result={};
+   for(const d of offerInputs){
+     const field=byId(id+"-"+d.key);
+     if(!validNumber(field,d.months))valid=false;
+     result[d.key]=field.valueAsNumber;
+   }
+   // A contract can extend past year one. The combined non-paying term is capped by the forecast horizon.
+   return result;
+ });
+ byId("offer-error").textContent=valid?"":"Проверьте выделенные поля. Площадь и сроки вводятся целыми числами.";
+ if(!valid){
+   for(const id of ["offer-results","offer-months","offer-insight"])byId(id).textContent="";
+   return;
+ }
+ const [a,b]=inputs.map(offer=>evaluate(area.valueAsNumber,offer));
+ byId("offer-results").innerHTML=[
+   row("Оплачиваемых месяцев",[a.billedMonths,b.billedMonths]),row("Аренда за год",[rub(a.rent),rub(b.rent)]),
+   row("Вложения собственника",[rub(a.investment),rub(b.investment)]),row("Итог после вложений",[rub(a.net),rub(b.net)],true)
+ ].join("");
+ byId("offer-months").innerHTML=a.months.map((month,index)=>row(index+1,[rub(month.rent),rub(b.months[index].rent),
+   rub(month.cumulative),rub(b.months[index].cumulative)])).join("");
+ function firstLead(leader,other){return leader.months.findIndex((m,i)=>m.cumulative>other.months[i].cumulative)+1;}
+ const delta=a.net-b.net;
+ const lead=delta>0?firstLead(a,b):firstLead(b,a);
+ byId("offer-insight").textContent=delta===0?"По итогам 12 месяцев денежный результат совпадает. Сравните риски простоя и платёжную дисциплину.":
+   "Арендатор "+(delta>0?"А":"Б")+" даёт на "+mln(Math.abs(delta))+" больше за первый год. Впервые его накопленный результат становится выше на "+lead+"-м месяце. Перед решением проверьте даты открытия и сумму вложений.";
+}
+byId("offers-form").addEventListener("input",render);
+byId("offers-form").addEventListener("reset",()=>setTimeout(render,0));
+byId("offers-form").addEventListener("submit",event=>event.preventDefault());
+render();
+</script></body></html>
