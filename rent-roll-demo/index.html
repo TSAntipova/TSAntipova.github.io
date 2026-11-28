@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Интерактивный отчёт по арендаторам, вакантности и продлению договоров торгового центра."><title>Арендаторы и вакантность | Татьяна Антипова</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/report-demo.css" rel="stylesheet"></head><body><main><header><a class="note" href="/#calculators">Практические инструменты Татьяны Антиповой</a>
+<h1>Арендаторы и вакантность</h1><p>Арендный портфель торгового центра и решение по помещению, договор по которому заканчивается.</p>
+<p class="note muted">Учебный кейс. Арендаторы и суммы условные. Ставки без НДС, эксплуатационных платежей и процентной аренды.</p></header>
+<noscript><p>Включите JavaScript для расчёта сценариев.</p></noscript>
+<section class="kpis" aria-label="Показатели арендного портфеля">
+<div class="panel kpi primary"><span>Заполняемость</span><strong id="occupied">–</strong><small id="total-area"></small></div>
+<div class="panel kpi"><span>Вакантно</span><strong id="vacancy">–</strong><small id="lost-rent" class="muted"></small></div>
+<div class="panel kpi"><span>Базовая аренда в месяц</span><strong id="rent-income">–</strong><small class="muted">По действующим договорам</small></div>
+<div class="panel kpi"><span>Просрочка</span><strong id="arrears">–</strong><small id="near-expiries" class="muted"></small></div>
+</section>
+<div class="layout">
+<section class="panel full" aria-labelledby="tenants-heading">
+<div class="fields"><h2 id="tenants-heading">Реестр арендаторов</h2>
+<label class="field">Показать <select id="filter"><option value="all">Весь портфель</option><option value="expiring">Окончание в ближайшие 90 дней</option><option value="overdue">Есть просрочка</option><option value="vacant">Вакантные помещения</option></select></label></div>
+<p class="note muted">Сроки и задолженность показаны на условную дату отчёта. Фильтр меняет строки реестра, показатели выше относятся ко всему портфелю.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Реестр аренды">
+<table aria-labelledby="tenants-heading"><thead><tr><th scope="col">Помещение / арендатор</th><th scope="col">Формат</th><th scope="col">Площадь, м²</th><th scope="col">Ставка, ₽/м² в месяц</th><th scope="col">Аренда в месяц, ₽</th><th scope="col">До конца договора</th><th scope="col">Просрочка, ₽</th></tr></thead><tbody id="tenants"></tbody></table></div>
+</section>
+<section class="panel" aria-labelledby="decision-heading">
+<h2 id="decision-heading">Продлить договор или заменить арендатора?</h2>
+<p class="note muted">Помещение на 720 м². Горизонт сравнения — 12 месяцев после окончания действующего договора.</p>
+<form id="decision" novalidate><div class="fields">
+<label class="field">Ставка при продлении, ₽/м² в месяц<input id="renew" type="number" min="0" max="1000000" value="2250"></label>
+<label class="field">Ставка нового договора, ₽/м² в месяц<input id="new-rate" type="number" min="0" max="1000000" value="2900"></label>
+<label class="field">Простой и каникулы, месяцев<input id="downtime" type="number" min="0" max="12" step="1" value="3"></label>
+<label class="field">Вложения собственника, тыс. ₽<input id="fitout" type="number" min="0" max="1000000" value="1800"></label>
+</div></form>
+<p id="decision-error" class="note bad" role="alert"></p>
+<p class="note muted">Продление предполагает оплату все 12 месяцев. Для замены вычитаются вложения, а аренда начисляется только за оплачиваемые месяцы.</p>
+</section>
+<section class="panel" aria-labelledby="scenario-heading"><h2 id="scenario-heading">Доход после вложений за 12 месяцев</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Сравнение сценариев аренды">
+<table aria-labelledby="scenario-heading"><thead><tr><th scope="col">Сценарий</th><th scope="col">Результат</th></tr></thead><tbody id="compare"></tbody></table></div>
+<p class="note" id="break-even" aria-live="polite"></p>
+<p class="note muted">Сравнение по недисконтированным суммам. Риски нового арендатора и эффект после первого года оцениваются отдельно.</p></section>
+<section class="panel owner full" aria-labelledby="owner-heading"><h2 id="owner-heading">Что обсудить с собственником</h2>
+<p id="rent-insight" aria-live="polite"></p><p><a href="/#contact">Обсудить арендный портфель вашего объекта</a></p></section>
+</div>
+</main><script>
+"use strict";
+const lots=[
+  {unit:"А-01",tenant:"Супермаркет",format:"Продукты",area:5800,rate:1150,days:540,arrears:0},
+  {unit:"А-02",tenant:"Товары для дома",format:"Дом",area:1800,rate:1550,days:260,arrears:460000},
+  {unit:"В-11",tenant:"Магазин одежды",format:"Одежда",area:1050,rate:1850,days:72,arrears:0},
+  {unit:"В-12",tenant:"Магазин обуви",format:"Обувь",area:720,rate:2100,days:36,arrears:0},
+  {unit:"С-07",tenant:"Семейное кафе",format:"Общепит",area:460,rate:2500,days:190,arrears:290000},
+  {unit:"С-08",tenant:"Аптека",format:"Аптека",area:300,rate:2800,days:120,arrears:0},
+  {unit:"В-14",tenant:"",format:"Свободно",area:870,targetRate:1900,arrears:0}
+];
+const modeledLot=lots.find(lot=>lot.unit==="В-12");
+const byId=id=>document.getElementById(id);
+const whole=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0});
+const decimal=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>decimal.format(n/1000000)+" млн ₽";
+const rub=n=>whole.format(n)+" ₽";
+
+function portfolioSummary(items) {
+  return items.reduce((r,lot)=>{
+    r.area+=lot.area;
+    if(!lot.tenant) {
+      r.vacancy+=lot.area;
+      r.potential+=lot.area*lot.targetRate;
+    } else {
+      r.income+=lot.area*lot.rate;
+      r.arrears+=lot.arrears;
+      if(lot.days<=90)r.expiring++;
+    }
+    return r;
+  },{area:0,vacancy:0,potential:0,income:0,arrears:0,expiring:0});
+}
+function compareLeases(area,renewRate,newRate,downtime,fitout) {
+  const payingMonths=12-downtime;
+  const renewal=area*renewRate*12;
+  const replacement=area*newRate*payingMonths-fitout;
+  return {renewal,replacement,delta:replacement-renewal,payingMonths,
+    breakEven:payingMonths?Math.ceil((renewal+fitout)/(area*payingMonths)):null};
+}
+function renderPortfolio() {
+  const a=portfolioSummary(lots);
+  byId("occupied").textContent=decimal.format((a.area-a.vacancy)/a.area*100)+"%";
+  byId("total-area").textContent="Из "+whole.format(a.area)+" м²";
+  byId("vacancy").textContent=whole.format(a.vacancy)+" м²";
+  byId("lost-rent").textContent="Потенциал при сдаче "+money(a.potential)+" в месяц";
+  byId("rent-income").textContent=money(a.income);
+  byId("arrears").textContent=money(a.arrears);
+  byId("near-expiries").textContent=a.expiring+" договора заканчиваются в ближайшие 90 дней";
+}
+function showTenants() {
+  const filter=byId("filter").value;
+  const matches={all:()=>true,expiring:lot=>lot.tenant&&lot.days<=90,overdue:lot=>lot.arrears>0,vacant:lot=>!lot.tenant};
+  byId("tenants").innerHTML=lots.filter(matches[filter]).map(lot=>'<tr><th scope="row">'+lot.unit+" · "+(lot.tenant||"Вакантно")+
+    '</th><td>'+lot.format+'</td><td>'+whole.format(lot.area)+'</td><td>'+(lot.tenant?whole.format(lot.rate):"–")+
+    '</td><td>'+(lot.tenant?whole.format(lot.rate*lot.area):"–")+'</td><td>'+(lot.tenant?'<span class="badge'+(lot.days<=90?' alert':'')+'">'+lot.days+' дн.</span>':"–")+
+    '</td><td'+(lot.arrears?' class="bad"':'')+'>'+whole.format(lot.arrears)+'</td></tr>').join("");
+}
+function renderDecision() {
+  const inputs=["renew","new-rate","downtime","fitout"].map(byId);
+  const valid=inputs.map(input=>{
+    const n=input.valueAsNumber;
+    const ok=Number.isFinite(n)&&n>=Number(input.min)&&n<=Number(input.max)&&(input.id!=="downtime"||Number.isInteger(n));
+    if(ok)input.removeAttribute("aria-invalid");else input.setAttribute("aria-invalid","true");
+    return ok;
+  });
+  if(!valid.every(Boolean)){
+    byId("decision-error").textContent="Проверьте значения. Простой задаётся целым числом от 0 до 12.";
+    for(const id of ["compare","break-even","rent-insight"])byId(id).textContent="";
+    return;
+  }
+  byId("decision-error").textContent="";
+  const [renewRate,newRate,downtime,fitout]=inputs.map(input=>input.valueAsNumber);
+  const r=compareLeases(modeledLot.area,renewRate,newRate,downtime,fitout*1000);
+  byId("compare").innerHTML=[["Продление",r.renewal],["Замена",r.replacement],["Замена − продление",r.delta]].map(([label,n],i)=>
+    '<tr'+(i===2?' class="total"':'')+'><th scope="row">'+label+'</th><td>'+money(n)+'</td></tr>').join("");
+  byId("break-even").textContent=r.breakEven===null?"В выбранном сценарии у новой аренды нет оплачиваемых месяцев.":
+    "Минимальная ставка нового договора, чтобы сравняться с продлением: "+rub(r.breakEven)+"/м² в месяц.";
+  byId("rent-insight").textContent=r.delta<0?"При текущих допущениях продление даёт на "+money(-r.delta)+" больше за первый год. Чтобы обосновать замену, проверьте ставку, срок простоя и вклад нового арендатора после первого года.":
+    r.delta>0?"Замена даёт на "+money(r.delta)+" больше за первый год. Сверьте допущения по простою и вложениям с готовностью нового арендатора выйти в помещение.":
+    "За первый год суммы совпадают. Сравните условия после первого года, риск просрочки и вероятность простоя.";
+}
+byId("filter").addEventListener("change",showTenants);
+byId("decision").addEventListener("input",renderDecision);
+byId("decision").addEventListener("submit",event=>event.preventDefault());
+renderPortfolio();
+showTenants();
+renderDecision();
+</script></body></html>
