@@ -29,6 +29,7 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 [hidden]{display:none!important}
 @media(max-width:780px){main{padding:30px 15px 40px}.layout{grid-template-columns:1fr}.panel{padding:15px}.layout aside{grid-row:1}.result strong{font-size:1.35rem}}
 @media(max-width:375px){.field-grid{grid-template-columns:1fr}.result strong{font-size:1.1rem}}
+#gosposhlina [hidden]{display:none}#gosposhlina .results{margin-top:14px}#fee-message:empty{display:none}#fee-difference{margin:0}
 </style>
 </head>
 <body>
@@ -36,6 +37,7 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <header>
 <h1>Налоги при продаже недвижимости</h1>
 <p class="muted">Рассчитайте НДФЛ по правилам 2026 года. Для предпринимательской продажи оцените УСН 6% и 15%.</p>
+<a href="#gosposhlina">Рассчитать госпошлину за регистрацию</a>
 </header>
 <noscript><p class="error">Для расчёта включите JavaScript в браузере.</p></noscript>
 <div class="layout">
@@ -139,6 +141,50 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <p>Карточки показывают разницу между годовым налогом с продажей и без продажи. Для УСН 15% в каждом расчёте берётся бо́льшая из двух сумм: 15% от разницы между доходами и учитываемыми расходами либо 1% от всех годовых доходов. Если сделка снижает годовой налог, разница будет отрицательной.</p>
 <p>Для УСН берутся фактические доходы от продажи без предъявленного НДС. Кадастровый минимум, имущественный вычет по НДФЛ и освобождение по сроку владения в расчёте УСН не применяются.</p>
 <p>Ставки 6% и 15% базовые. Для конкретной сделки отдельно проверяются право на УСН, региональная ставка, взносы и другие уменьшения, убытки прошлых лет, НДС и возможный пересчёт ранее учтённых расходов и пеней при досрочной продаже основного средства. Для сравнения предполагается, что расчёты с покупателем относятся к одному году.</p>
+</details>
+</section>
+<section class="panel" id="gosposhlina" aria-labelledby="fee-heading">
+<h2 id="fee-heading">Госпошлина за регистрацию недвижимости</h2>
+<p class="muted">Сравните действующие тарифы 2026 года и тарифы на 2027 год по проекту № 617-9. Расчёт для одного объекта и одного заявителя.</p>
+<form id="fee-form" novalidate>
+<div class="field-grid">
+<label class="field">Заявитель
+<select id="fee-applicant"><option value="person">Физическое лицо / ИП</option><option value="company">Организация</option></select>
+</label>
+<label class="field">Регистрационное действие
+<select id="fee-action">
+<option value="rights">Регистрация права собственности</option>
+<option value="cadastre">Первичный кадастровый учёт</option>
+<option value="combined">Первичный учёт и регистрация права</option>
+<option value="lease">Регистрация договора аренды</option>
+</select>
+</label>
+<label class="check wide" id="fee-special-field"><input type="checkbox" id="fee-special"> Участок под ИЖС, садоводство и другие цели по подп. 24 НК РФ или объект на таком участке</label>
+<div class="field-grid wide" id="fee-value-fields">
+<label class="check wide"><input type="checkbox" id="fee-no-cadastral"> Кадастровая стоимость не определена</label>
+<label class="field">Кадастровая стоимость, ₽
+<input id="fee-cadastral" inputmode="decimal" placeholder="Например, 20 000 000" autocomplete="off">
+</label>
+<label class="field">Цена сделки, ₽
+<input id="fee-price" inputmode="decimal" placeholder="Заполните для купли-продажи" autocomplete="off" aria-describedby="fee-price-note">
+<span class="help" id="fee-price-note">Учитывается при превышении кадастрового порога.</span>
+</label>
+<label class="check wide"><input type="checkbox" id="fee-no-price"> У перехода права нет цены сделки</label>
+</div>
+</div>
+<p id="fee-message" class="status" role="status"></p>
+</form>
+<div class="results" aria-live="polite" aria-atomic="true">
+<div class="result"><span>2026 · действующие тарифы</span><strong id="fee-current">-</strong></div>
+<div class="result project"><span>2027 · по проекту № 617-9</span><strong id="fee-proposed">-</strong></div>
+<p class="basis wide" id="fee-difference"></p>
+</div>
+<details>
+<summary>Как считается госпошлина</summary>
+<p>При регистрации права в 2026 году фиксированный тариф применяется при кадастровой стоимости до 20 млн ₽ включительно для физлиц и до 22 млн ₽ включительно для организаций. По проекту порог для обеих категорий составит 30 млн ₽. Если кадастровая стоимость не определена, применяется фиксированный тариф.</p>
+<p>Свыше порога при купле-продаже берётся большая из кадастровой стоимости и цены сделки. Ставка составляет 0,02% для физлиц и 0,2% для организаций. Применяется максимальный размер пошлины, а результат округляется вниз до 100 ₽.</p>
+<p>Для физлиц по подп. 24 и 24.1 действуют отдельные тарифы за участки для ИЖС, ЛПХ, садоводства и огородничества для собственных нужд, индивидуального гаражного строительства, деятельности КФХ и за объекты на таких участках. Для долей, нескольких заявителей и льгот расчёт уточняется отдельно.</p>
+<p><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/7f6aa2a30ed6c4b39a5890e07c7494d9c278b8ea/" target="_blank" rel="noopener noreferrer">Статья 333.33 НК РФ</a> · <a href="https://sozd.duma.gov.ru/bill/617-9" target="_blank" rel="noopener noreferrer">Карточка проекта № 617-9</a></p>
 </details>
 </section>
 <footer>
@@ -387,6 +433,72 @@ byId("add").addEventListener("click", () => {
 byId("clear").addEventListener("click", () => reset(false));
 byId("example").addEventListener("click", () => reset(true));
 reset(false);
+
+const feeTariffs = {
+  person: {
+    thresholds: [20000000, 30000000], limits: [500000, 750000], basePerHundred: 500000,
+    rights: [4000, 6000], cadastre: [2000, 6000], combined: [6000, 12000], lease: [4000, 4000]
+  },
+  company: {
+    thresholds: [22000000, 30000000], limits: [1000000, 1500000], basePerHundred: 50000,
+    rights: [44000, 60000], cadastre: [22000, 60000], combined: [66000, 120000], lease: [44000, 44000]
+  }
+};
+const feeSpecialTariffs = { rights: 700, cadastre: 700, combined: 1000 };
+
+function registrationFee(applicant, action, special, cadastral, price) {
+  const tariff = feeTariffs[applicant];
+  if (special) return [feeSpecialTariffs[action], feeSpecialTariffs[action]];
+  return tariff[action].map((fixed, year) => {
+    if (action !== "rights" || cadastral <= tariff.thresholds[year]) return fixed;
+    const base = Math.max(cadastral, price);
+    const roundedFee = Math.floor(base / tariff.basePerHundred) * 100;
+    return Math.min(roundedFee, tariff.limits[year]);
+  });
+}
+
+function updateRegistrationFee() {
+  const applicant = byId("fee-applicant").value;
+  const action = byId("fee-action").value;
+  const specialField = byId("fee-special-field");
+  const specialControl = byId("fee-special");
+  const cadastralInput = byId("fee-cadastral");
+  const priceInput = byId("fee-price");
+  const unknownCadastral = byId("fee-no-cadastral").checked;
+  const noPrice = byId("fee-no-price").checked;
+
+  specialField.hidden = applicant !== "person" || action === "lease";
+  specialControl.disabled = specialField.hidden;
+  const special = !specialControl.disabled && specialControl.checked;
+  const needsCadastral = action === "rights" && !special;
+  byId("fee-value-fields").hidden = !needsCadastral;
+  cadastralInput.disabled = !needsCadastral || unknownCadastral;
+  cadastralInput.removeAttribute("aria-invalid");
+  priceInput.removeAttribute("aria-invalid");
+  const cadastral = cadastralInput.disabled ? 0 : numeric(cadastralInput);
+  const aboveThreshold = cadastral > feeTariffs[applicant].thresholds[0];
+  priceInput.disabled = !aboveThreshold || noPrice;
+  byId("fee-no-price").disabled = !aboveThreshold;
+  const price = priceInput.disabled ? 0 : numeric(priceInput);
+
+  let message = "";
+  if (!cadastralInput.disabled && !cadastral) {
+    message = "Введите кадастровую стоимость или отметьте, что она не определена.";
+  } else if (!priceInput.disabled && !price) {
+    message = "Введите цену сделки или отметьте, что у перехода права нет цены.";
+  }
+  byId("fee-message").textContent = message;
+  const [current, proposed] = registrationFee(applicant, action, special, cadastral, price);
+  byId("fee-current").textContent = message ? "-" : rubles(current);
+  byId("fee-proposed").textContent = message ? "-" : rubles(proposed);
+  const difference = proposed - current;
+  const signedDifference = (difference > 0 ? "+" : "") + rubles(difference);
+  byId("fee-difference").textContent = message ? "" : "Разница " + signedDifference;
+}
+
+byId("fee-form").addEventListener("input", updateRegistrationFee);
+byId("fee-form").addEventListener("submit", event => event.preventDefault());
+updateRegistrationFee();
 </script>
 </body>
 </html>
