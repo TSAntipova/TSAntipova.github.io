@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Интерактивный управленческий отчёт группы компаний: консолидированная прибыль, план-факт и исключение внутригрупповых оборотов.">
+<title>Консолидированный отчёт группы компаний | Татьяна Антипова</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;font:16px/1.5 Inter,system-ui,sans-serif;--paper:#fffdf7;--bg:#f3f1e8;--ink:#213328;--green:#24513e;--deep:#193a2e;--muted:#536759;--line:#dbe2d6;--tint:#e9efe4;--bad:#8d3e36}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 84% 0,#e0eade,transparent 44rem),var(--bg);color:var(--ink)}main{max-width:1220px;margin:auto;padding:32px 27px 46px}p,h1,h2,h3{margin:0}a{color:var(--green);text-underline-offset:3px}
+header{max-width:790px;margin-bottom:19px}h1{font-size:clamp(2.1rem,5vw,3.65rem);line-height:1.04;letter-spacing:-.055em;margin:16px 0 10px}h2{font-size:1.19rem;letter-spacing:-.025em;line-height:1.25}h3{font-size:1rem}.small{font-size:.875rem}.muted{color:var(--muted)}header p+p{margin-top:7px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}.period{display:flex;align-items:center;gap:8px;font-size:.94rem;font-weight:600}.period select,.scope select{font:inherit;color:inherit;padding:7px 9px;border:1px solid #a8b9ab;background:var(--paper);border-radius:8px;min-height:42px;max-width:100%}
+:focus-visible{outline:3px solid #3e8069;outline-offset:3px}
+.kpis{display:grid;grid-template-columns:1.16fr 1fr 1fr;gap:12px}.kpi{background:var(--paper);border:1px solid var(--line);border-radius:15px;min-width:0;padding:16px}.kpi.primary{background:var(--deep);color:white;border-color:var(--deep)}.kpi span{display:block;font-size:.89rem;font-weight:600}.kpi strong{font-size:clamp(1.35rem,3.7vw,2.4rem);letter-spacing:-.042em;font-variant-numeric:tabular-nums;line-height:1.12;display:block;margin:6px 0;overflow-wrap:anywhere}.kpi small{display:block;font-size:.82rem}.kpi.primary small{color:#d5e5d8}
+.layout{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:13px;align-items:start;margin-top:14px}.panel{min-width:0;padding:17px;background:var(--paper);border:1px solid var(--line);border-radius:16px}.section-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.scope{margin-top:9px;font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.full{grid-column:1/-1}.note{margin:8px 0 0;font-size:.875rem}.scroll{overflow:auto;margin-top:9px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.88rem;font-variant-numeric:tabular-nums}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}tbody th{font-weight:500}thead,tfoot,.total{background:var(--tint)}.total td,.total th,tfoot td,tfoot th{font-weight:700}.bad{color:var(--bad)}
+.contribution{margin-top:10px;display:grid;gap:10px}.company-value{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.9rem}.company-value strong{font-variant-numeric:tabular-nums;white-space:nowrap}.bar-line{height:9px;background:#edf0e8;position:relative;border-radius:4px;margin-top:5px;overflow:hidden}.bar-line::before{content:"";position:absolute;top:0;bottom:0;left:var(--axis);border-left:1px solid #95ab99}.fill{position:absolute;top:0;bottom:0;left:var(--start);width:var(--length);background:var(--green);border-radius:4px}.fill.negative{background:var(--bad)}
+.insight{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}.insight p{margin-top:5px}.details{margin-top:12px}.details summary{font-weight:650;cursor:pointer}.details p{margin-top:6px}.report-cta{margin-top:14px;font-size:.9rem}
+@media(max-width:815px){main{padding:24px 15px 36px}.layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:475px){.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi.primary{grid-column:1/-1}.kpi,.panel{padding:12px}}
+</style>
+</head>
+<body><main>
+<header>
+<a class="small" href="/#calculators">Практические инструменты Татьяны Антиповой</a>
+<h1>Консолидированный отчёт группы компаний</h1>
+<p>Чистая прибыль группы, вклад каждого юрлица и сверка внутригрупповых оборотов.</p>
+<p class="muted small">Демо-кейс группы коммерческой недвижимости. Все компании и суммы условные.</p>
+</header>
+<noscript><p>Для работы отчёта включите JavaScript.</p></noscript>
+<div class="toolbar"><label class="period">Период <select id="period"><option value="quarter">I квартал</option><option value="0">Январь</option><option value="1">Февраль</option><option value="2">Март</option></select></label><span class="muted small">Суммы в млн ₽ без НДС</span></div>
+<section class="kpis" aria-label="Итоги группы" aria-live="polite">
+<div class="kpi primary"><span>Чистая прибыль группы</span><strong id="net">–</strong><small id="net-plan"></small></div>
+<div class="kpi"><span>Внешняя выручка</span><strong id="revenue">–</strong><small id="revenue-plan" class="muted"></small></div>
+<div class="kpi"><span>Рентабельность по чистой прибыли</span><strong id="margin">–</strong><small id="margin-plan" class="muted"></small></div>
+</section>
+<div class="layout">
+<section class="panel" aria-labelledby="pnl-heading">
+<h2 id="pnl-heading">Управленческий P&amp;L</h2>
+<label class="scope">Показать <select id="scope"><option value="group">Группа · после исключений</option><option value="rent">ООО «Аренда»</option><option value="service">ООО «Сервис»</option><option value="management">ООО «Управление»</option></select></label>
+<p class="muted note" id="scope-note"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Таблица управленческого отчёта">
+<table aria-labelledby="pnl-heading"><thead><tr><th scope="col">Показатель</th><th scope="col">План</th><th scope="col">Факт</th><th scope="col">Факт − план</th></tr></thead><tbody id="pnl"></tbody></table></div>
+</section>
+<section class="panel" aria-labelledby="company-heading">
+<h2 id="company-heading">Вклад компаний в прибыль</h2>
+<p class="note muted">Чистая прибыль каждого юрлица по его управленческому отчёту.</p>
+<div id="contribution" class="contribution"></div>
+<div class="insight"><h3>Комментарий собственнику</h3><p class="note" id="takeaway" aria-live="polite"></p></div>
+</section>
+<section class="panel full" aria-labelledby="reconcile-heading">
+<div class="section-head"><h2 id="reconcile-heading">Как получился результат группы</h2>
+<label class="period">Обороты <select id="reconcile-mode"><option value="actual">Факт</option><option value="plan">План</option></select></label></div>
+<p class="note muted">Сложите отчёты трёх компаний и исключите внутренние доходы и расходы.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Сверка консолидации">
+<table aria-labelledby="reconcile-heading"><thead><tr><th scope="col">Показатель</th><th scope="col">Сумма юрлиц</th><th scope="col">Исключения</th><th scope="col">Группа</th></tr></thead><tbody id="reconcile"></tbody></table></div>
+<details class="details"><summary id="transactions-title">Внутригрупповые операции</summary>
+<p class="muted small">В каждой операции одна компания признаёт доход, другая расход. Сумма исключается с обеих сторон.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Внутригрупповые операции"><table aria-labelledby="transactions-title"><thead><tr><th scope="col">Операция</th><th scope="col">Исполнитель</th><th scope="col">Покупатель</th><th scope="col">Сумма</th></tr></thead><tbody id="transactions"></tbody></table></div></details>
+<details class="details"><summary>Границы примера</summary>
+<p class="muted small">В группу полностью входят три компании. Внутренние услуги потреблены в том же периоде, поэтому исключение уменьшает выручку и расходы на одну сумму. Чистая прибыль группы здесь равна сумме чистой прибыли юрлиц. Налог на прибыль задан по каждому юрлицу и суммируется. В примере нет неконтролирующих долей, отложенных налогов и прибыли внутри незавершённых сделок, запасов или других активов.</p></details>
+<p class="report-cta"><a href="/#contact">Обсудить управленческий отчёт для вашей группы</a></p>
+</section>
+</div></main>
+<script>
+"use strict";
+const entities={
+  rent:{name:"ООО «Аренда»",description:"Внешняя арендная выручка и эксплуатация недвижимости."},
+  service:{name:"ООО «Сервис»",description:"Эксплуатационные услуги группе и сторонним заказчикам."},
+  management:{name:"ООО «Управление»",description:"Управленческие услуги внутри группы."}
+};
+// External account balances in thousands of rubles, one row per entity and month.
+const periods=[
+  {
+    plan:{rent:[33000,9500,4200,1600,2800,1700,2300],service:[7000,1900,3550,900,450,120,560],management:[0,450,2420,980,210,50,0]},
+    actual:{rent:[33500,9200,4350,1650,2750,1750,2380],service:[7200,1970,3640,890,440,125,580],management:[0,440,2450,990,205,45,0]}
+  },
+  {
+    plan:{rent:[33500,9600,4250,1650,2800,1700,2400],service:[7200,1950,3580,900,450,120,590],management:[0,450,2450,980,210,50,0]},
+    actual:{rent:[32200,9900,4400,1710,2750,1810,1950],service:[6800,2070,3780,920,440,130,465],management:[0,460,2500,1030,205,46,0]}
+  },
+  {
+    plan:{rent:[34000,9650,4300,1650,2800,1700,2450],service:[7400,2000,3620,920,450,120,610],management:[0,460,2470,1000,210,50,0]},
+    actual:{rent:[32600,10200,4530,1730,2750,1830,1920],service:[7500,2050,3900,950,440,135,580],management:[0,470,2550,1050,205,47,0]}
+  }
+];
+const relations=[
+  {label:"Эксплуатация объектов",seller:"service",buyer:"rent",plan:[2550,2550,2600],actual:[2580,2700,2830]},
+  {label:"Управленческие услуги для арендного бизнеса",seller:"management",buyer:"rent",plan:[2350,2350,2400],actual:[2340,2410,2430]},
+  {label:"Управленческие услуги для сервиса",seller:"management",buyer:"service",plan:[1350,1350,1380],actual:[1380,1420,1430]}
+];
+const sourceKeys=["externalRevenue","direct","payroll","admin","depreciation","interest","tax"];
+const ledgerKeys=[...sourceKeys,"internalRevenue","internalCosts"];
+const lineNames={
+  externalRevenue:"Внешняя выручка",internalRevenue:"Внутригрупповая выручка",revenue:"Выручка",
+  direct:"Прямые расходы",payroll:"Персонал",admin:"Административные расходы",internalCosts:"Внутригрупповые услуги",
+  operatingCosts:"Операционные расходы",ebitda:"EBITDA",depreciation:"Амортизация",ebit:"Операционная прибыль",
+  interest:"Проценты к уплате",tax:"Налог на прибыль",profit:"Чистая прибыль"
+};
+const profitDrivers=["externalRevenue","direct","payroll","admin","depreciation","interest","tax"];
+const zero=()=>Object.fromEntries(ledgerKeys.map(key=>[key,0]));
+
+function totals(ledger) {
+  const revenue=ledger.externalRevenue+ledger.internalRevenue;
+  const operatingCosts=ledger.direct+ledger.payroll+ledger.admin+ledger.internalCosts;
+  const ebitda=revenue+operatingCosts;
+  const ebit=ebitda+ledger.depreciation;
+  return {...ledger,revenue,operatingCosts,ebitda,ebit,profit:ebit+ledger.interest+ledger.tax};
+}
+function buildReport(indices,mode) {
+  const companies=Object.fromEntries(Object.keys(entities).map(id=>[id,zero()]));
+  for(const month of indices) {
+    for(const [id,ledger] of Object.entries(companies)) {
+      periods[month][mode][id].forEach((amount,index)=>{
+        const key=sourceKeys[index];
+        ledger[key]+=index===0?amount:-amount;
+      });
+    }
+  }
+  const transactions=relations.map(operation=>{
+    const amount=indices.reduce((sum,index)=>sum+operation[mode][index],0);
+    companies[operation.seller].internalRevenue+=amount;
+    companies[operation.buyer].internalCosts-=amount;
+    return {...operation,amount};
+  });
+  const combined=zero();
+  for(const ledger of Object.values(companies)) for(const key of ledgerKeys) combined[key]+=ledger[key];
+  const eliminated=zero();
+  for(const operation of transactions) {
+    eliminated.internalRevenue-=operation.amount;
+    eliminated.internalCosts+=operation.amount;
+  }
+  const consolidated=Object.fromEntries(ledgerKeys.map(key=>[key,combined[key]+eliminated[key]]));
+  return {companies:Object.fromEntries(Object.entries(companies).map(([id,ledger])=>[id,totals(ledger)])),
+    combined:totals(combined),eliminated:totals(eliminated),group:totals(consolidated),transactions};
+}
+
+const byId=id=>document.getElementById(id);
+const number=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2});
+const percentage=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:1,maximumFractionDigits:1});
+const value=n=>number.format(n/1000);
+const signed=n=>(n>0?"+":"")+value(n);
+const margin=r=>r.revenue?r.profit/r.revenue*100:null;
+const topMoney=n=>value(n)+" млн ₽";
+const totalLines=new Set(["revenue","operatingCosts","ebitda","ebit","profit"]);
+
+function cells(label,values,{total=false,negative=-1}={}) {
+  return '<tr'+(total?' class="total"':'')+'><th scope="row">'+label+'</th>'+
+    values.map((v,index)=>'<td'+(index===negative?' class="bad"':'')+'>'+v+'</td>').join("")+'</tr>';
+}
+
+function renderPnl(actual,plan) {
+  const id=byId("scope").value;
+  const fact=id==="group"?actual.group:actual.companies[id];
+  const budget=id==="group"?plan.group:plan.companies[id];
+  const labels=id==="group"?["externalRevenue","direct","payroll","admin","operatingCosts","ebitda","depreciation","ebit","interest","tax","profit"]:
+    ["externalRevenue","internalRevenue","revenue","direct","payroll","admin","internalCosts","operatingCosts","ebitda","depreciation","ebit","interest","tax","profit"];
+  byId("scope-note").textContent=id==="group"?"Внутригрупповые обороты исключены. Расходы показаны со знаком минус.":entities[id].description+" Внутренние операции включены в отчёт юрлица.";
+  byId("pnl").innerHTML=labels.map(key=>{
+    const delta=fact[key]-budget[key];
+    return cells(lineNames[key],[value(budget[key]),value(fact[key]),signed(delta)],{total:totalLines.has(key),negative:delta<0?2:-1});
+  }).join("");
+}
+
+function renderContribution(report,budget) {
+  const profits=Object.values(report.companies).map(item=>item.profit);
+  const lo=Math.min(0,...profits),hi=Math.max(0,...profits),range=hi-lo||1;
+  byId("contribution").innerHTML=Object.entries(report.companies).map(([id,company])=>{
+    const profit=company.profit;
+    return '<div><div class="company-value"><span>'+entities[id].name+'</span><strong>'+topMoney(profit)+'</strong></div>'+
+      '<div class="bar-line" aria-hidden="true" style="--axis:'+(-lo/range*100)+'%"><span class="fill'+(profit<0?' negative':'')+
+      '" style="--start:'+((Math.min(0,profit)-lo)/range*100)+'%;--length:'+(Math.abs(profit)/range*100)+'%"></span></div></div>';
+  }).join("");
+  const group=report.group, planned=budget.group;
+  const strongest=profitDrivers.map(key=>[key,group[key]-planned[key]]).sort((a,b)=>a[1]-b[1])[0];
+  const delta=group.profit-planned.profit;
+  const first=delta<0?"Прибыль ниже плана на "+topMoney(-delta):delta>0?"Прибыль выше плана на "+topMoney(delta):"Прибыль совпадает с планом";
+  byId("takeaway").textContent=first+". "+(strongest[1]<0?"Самый заметный отрицательный фактор — "+lineNames[strongest[0]].toLowerCase()+" ("+signed(strongest[1])+" млн ₽ к прибыли).":"Отрицательных отклонений по строкам прибыли нет.");
+}
+
+function renderReconciliation(report) {
+  const keys=["revenue","operatingCosts","ebitda","profit"];
+  byId("reconcile").innerHTML=keys.map(key=>cells(lineNames[key],
+    [value(report.combined[key]),signed(report.eliminated[key]),value(report.group[key])],{total:totalLines.has(key)})).join("");
+  byId("transactions").innerHTML=report.transactions.map(r=>cells(r.label,[entities[r.seller].name,entities[r.buyer].name,value(r.amount)])).join("");
+}
+
+function render() {
+  const period=byId("period").value;
+  const indices=period==="quarter"?[0,1,2]:[Number(period)];
+  const actual=buildReport(indices,"actual"),plan=buildReport(indices,"plan");
+  const fact=actual.group,budget=plan.group;
+  const factMargin=margin(fact),planMargin=margin(budget);
+  byId("net").textContent=topMoney(fact.profit);
+  byId("net-plan").textContent=signed(fact.profit-budget.profit)+" млн ₽ к плану";
+  byId("revenue").textContent=topMoney(fact.revenue);
+  byId("revenue-plan").textContent=signed(fact.revenue-budget.revenue)+" млн ₽ к плану";
+  byId("margin").textContent=factMargin===null?"–":percentage.format(factMargin)+"%";
+  byId("margin-plan").textContent=planMargin===null?"":"План "+percentage.format(planMargin)+"%";
+  renderPnl(actual,plan);
+  renderContribution(actual,plan);
+  renderReconciliation(byId("reconcile-mode").value==="actual"?actual:plan);
+}
+
+for(const id of ["period","scope","reconcile-mode"]) byId(id).addEventListener("change",render);
+render();
+</script>
+</body></html>
