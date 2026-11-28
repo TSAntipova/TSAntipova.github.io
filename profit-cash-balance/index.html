@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Интерактивная сверка консолидированной прибыли, ДДС прямым методом и баланса."><title>Прибыль есть. Где деньги? | Татьяна Антипова</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/report-demo.css" rel="stylesheet"></head><body><main><header><a class="note" href="/group-pnl-demo/">Консолидированный отчёт группы</a>
+<h1>Прибыль есть. Где деньги?</h1>
+<p>Сверка чистой прибыли, движения денег и баланса на данных одного квартала условной группы.</p>
+<p class="note muted">Суммы в млн ₽. Сценарий меняет скорость поступлений по уже признанной выручке.</p></header>
+<noscript><p>Включите JavaScript для пересчёта отчёта.</p></noscript>
+<section class="kpis" aria-label="Результаты квартала" aria-live="polite">
+<div class="panel kpi primary"><span>Чистая прибыль</span><strong id="profit">–</strong><small>По отчёту группы</small></div>
+<div class="panel kpi"><span>Изменение денег</span><strong id="cash-change">–</strong><small>За квартал</small></div>
+<div class="panel kpi"><span>Деньги на конец</span><strong id="cash-end">–</strong><small>В управленческом балансе</small></div>
+<div class="panel kpi"><span>Дебиторка на конец</span><strong id="ar-end">–</strong><small>Покупатели и арендаторы</small></div>
+</section>
+<section class="panel" aria-labelledby="driver-heading"><h2 id="driver-heading">Что изменится, если собрать дебиторку раньше?</h2>
+<label class="field" for="collections">Дополнительные поступления до конца квартала: <output id="collection-amount" for="collections">0,00 млн ₽</output></label>
+<input type="range" id="collections" min="0" max="18000" step="500" value="0">
+<p class="muted note">От 0 до 18 млн ₽. В модели поступления увеличивают денежные средства и уменьшают дебиторку на ту же сумму.</p></section>
+<div class="layout">
+<section class="panel" aria-labelledby="bridge-heading"><h2 id="bridge-heading">От прибыли к денежному остатку</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Сверка прибыли и денег">
+<table aria-labelledby="bridge-heading"><thead><tr><th scope="col">Что меняет деньги</th><th scope="col">млн ₽</th></tr></thead><tbody id="bridge"></tbody></table></div>
+</section>
+<section class="panel" aria-labelledby="direct-heading"><h2 id="direct-heading">ДДС прямым методом</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Прямой отчёт о движении денег">
+<table aria-labelledby="direct-heading"><thead><tr><th scope="col">Поступления и выплаты</th><th scope="col">млн ₽</th></tr></thead><tbody id="direct"></tbody></table></div>
+</section>
+<section class="panel full" aria-labelledby="balance-heading"><h2 id="balance-heading">Управленческий баланс</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Баланс группы">
+<table aria-labelledby="balance-heading"><thead><tr><th scope="col">Статья</th><th scope="col">На начало</th><th scope="col">На конец</th><th scope="col">Изменение</th></tr></thead><tbody id="balance"></tbody></table></div>
+<p class="note muted">В упрощённом примере продаж и выбытия основных средств, дивидендов и нового финансирования за квартал нет. Проценты и налог на прибыль уплачены в размере начислений.</p>
+</section>
+<section class="panel owner full" aria-labelledby="owner-heading"><h2 id="owner-heading">Что обсудить с собственником</h2>
+<p id="cash-insight" aria-live="polite"></p>
+<p><a href="/#contact">Обсудить управленческую отчётность вашей группы</a></p></section>
+</div>
+</main><script>
+"use strict";
+// All inputs are in thousands of rubles and match the illustrative group P&L for Q1.
+const quarter={profit:16042,revenue:119800,depreciation:10185,opex:79780,interest:5918,tax:7875,
+  receivablesGrowth:18000,payablesGrowth:4000,prepaymentsGrowth:3000,capex:9000,principal:4227};
+const opening={cash:12000,receivables:14000,prepayments:4000,fixedAssets:150000,payables:13000,debt:55000,equity:112000};
+
+function calculateCash(collections) {
+  const q=quarter;
+  const receivablesGrowth=q.receivablesGrowth-collections;
+  const receipts=q.revenue-receivablesGrowth;
+  const operatingPayments=q.opex-q.payablesGrowth+q.prepaymentsGrowth;
+  const operatingCash=receipts-operatingPayments-q.interest-q.tax;
+  const change=operatingCash-q.capex-q.principal;
+  const closing={cash:opening.cash+change,receivables:opening.receivables+receivablesGrowth,
+    prepayments:opening.prepayments+q.prepaymentsGrowth,fixedAssets:opening.fixedAssets+q.capex-q.depreciation,
+    payables:opening.payables+q.payablesGrowth,debt:opening.debt-q.principal,equity:opening.equity+q.profit};
+  return {receivablesGrowth,receipts,operatingPayments,operatingCash,change,closing};
+}
+
+const byId=id=>document.getElementById(id);
+const numbers=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2});
+const value=n=>numbers.format(n/1000);
+const money=n=>value(n)+" млн ₽";
+const signed=n=>(n>0?"+":"")+value(n);
+const labels={cash:"Денежные средства",receivables:"Дебиторская задолженность",prepayments:"Выданные авансы",fixedAssets:"Основные средства",
+  payables:"Кредиторская задолженность",debt:"Финансовый долг",equity:"Капитал"};
+const assetKeys=["cash","receivables","prepayments","fixedAssets"];
+const claimKeys=["payables","debt","equity"];
+const add=(balance,keys)=>keys.reduce((sum,key)=>sum+balance[key],0);
+
+function row(label,values,subtotal=false) {
+  return '<tr'+(subtotal?' class="total"':'')+'><th scope="row">'+label+'</th>'+values.map(v=>'<td>'+v+'</td>').join("")+'</tr>';
+}
+
+function render() {
+  const collections=Number(byId("collections").value);
+  const r=calculateCash(collections), q=quarter;
+  byId("collection-amount").textContent=money(collections);
+  byId("collections").setAttribute("aria-valuetext",money(collections));
+  byId("profit").textContent=money(q.profit);
+  byId("cash-change").textContent=signed(r.change)+" млн ₽";
+  byId("cash-end").textContent=money(r.closing.cash);
+  byId("ar-end").textContent=money(r.closing.receivables);
+  const bridge=[
+    ["Чистая прибыль",q.profit],["Амортизация",q.depreciation],["Рост дебиторки",-r.receivablesGrowth],
+    ["Рост кредиторки",q.payablesGrowth],["Рост выданных авансов",-q.prepaymentsGrowth],
+    ["Поток от операционной деятельности",r.operatingCash,true],["CAPEX",-q.capex],["Погашение основного долга",-q.principal],
+    ["Изменение денежных средств",r.change,true]
+  ];
+  const direct=[
+    ["Оплата от покупателей и арендаторов",r.receipts],["Операционные выплаты",-r.operatingPayments],
+    ["Уплаченные проценты",-q.interest],["Уплаченный налог на прибыль",-q.tax],
+    ["Поток от операционной деятельности",r.operatingCash,true],["Инвестиционный поток · CAPEX",-q.capex],
+    ["Финансовый поток · погашение долга",-q.principal],["Изменение денежных средств",r.change,true]
+  ];
+  byId("bridge").innerHTML=bridge.map(([label,n,total])=>row(label,[signed(n)],total)).join("");
+  byId("direct").innerHTML=direct.map(([label,n,total])=>row(label,[signed(n)],total)).join("");
+  function balanceRow(label,start,end,total=false) {return row(label,[value(start),value(end),signed(end-start)],total);}
+  const details=keys=>keys.map(key=>balanceRow(labels[key],opening[key],r.closing[key])).join("");
+  byId("balance").innerHTML=details(assetKeys)+balanceRow("Итого активы",add(opening,assetKeys),add(r.closing,assetKeys),true)+
+    details(claimKeys)+balanceRow("Итого обязательства и капитал",add(opening,claimKeys),add(r.closing,claimKeys),true);
+  const impact=r.change===0?"Остаток денег за квартал не меняется.":(r.change<0?"Остаток денег снизился на ":"Остаток денег вырос на ")+money(Math.abs(r.change))+".";
+  byId("cash-insight").textContent=impact+" Чистая прибыль остаётся "+money(q.profit)+". "+
+    (r.receivablesGrowth?"Дебиторка всё ещё выросла на "+money(r.receivablesGrowth)+". Сверьте сроки оплаты по крупнейшим должникам с платёжным календарём.":"Рост дебиторки покрыт ускоренными поступлениями. Сверьте даты оплаты с графиком CAPEX и погашения долга.");
+}
+byId("collections").addEventListener("input",render);
+render();
+</script></body></html>
