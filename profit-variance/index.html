@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Интерактивный план-факт и факторное разложение операционной прибыли.">
+<title>Почему упала прибыль? | Татьяна Антипова</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/report-demo.css">
+</head><body><main><header><a class="note" href="/#calculators">Практические инструменты Татьяны Антиповой</a>
+<h1>Почему упала прибыль?</h1><p>Измените план или факт. График покажет, сколько прибыли прибавил или отнял каждый фактор.</p>
+<p class="note muted">Учебный пример оптовой компании за три недели. Показатели без НДС. Все суммы условные.</p></header>
+<noscript><p>Для интерактивного расчёта включите JavaScript.</p></noscript>
+<div class="layout"><section class="panel" aria-labelledby="inputs-heading"><h2 id="inputs-heading">План и факт</h2>
+<form id="variance-form" novalidate><div id="variance-fields"></div><div class="actions"><button type="reset">Вернуть исходный пример</button></div></form>
+<p id="variance-error" class="note bad" role="alert"></p></section>
+<section class="panel" aria-labelledby="variance-heading"><h2 id="variance-heading">Разложение прибыли</h2>
+<p class="muted note">Первый и последний столбики показывают прибыль. Остальные — изменение прибыли по факторам.</p>
+<div class="viz" id="waterfall" aria-label="График факторов прибыли"></div>
+<p id="variance-check" class="note muted"></p></section>
+<section class="panel owner full" aria-labelledby="variance-owner"><h2 id="variance-owner">Что требует решения</h2>
+<p id="variance-insight" aria-live="polite"></p>
+<p><a href="/owner-finance-demo/#planfact">Посмотреть план-факт в демо-кейсе</a></p></section></div></main><script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0});
+const df=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2});
+const rub=n=>nf.format(n)+" ₽";
+const mln=n=>df.format(n/1000000)+" млн ₽";
+const signed=n=>(n>0?"+":"")+rub(n);
+function row(label,values,total=false){
+ return '<tr'+(total?' class="total"':'')+'><th scope="row">'+label+'</th>'+values.map(v=>'<td>'+v+'</td>').join("")+'</tr>';
+}
+function validNumber(input,integer=false){
+ const n=input.valueAsNumber;
+ const ok=Number.isFinite(n)&&n>=Number(input.min)&&n<=Number(input.max)&&(!integer||Number.isInteger(n));
+ if(ok)input.removeAttribute("aria-invalid");else input.setAttribute("aria-invalid","true");
+ return ok;
+}
+const driverDefinitions=[
+ {key:"volume",label:"Объём продаж, ед.",plan:840,actual:780,max:1000000,integer:true},
+ {key:"price",label:"Цена за единицу, ₽",plan:12000,actual:11600,max:1000000},
+ {key:"cost",label:"Себестоимость единицы, ₽",plan:7200,actual:7450,max:1000000},
+ {key:"fixed",label:"Постоянные расходы, ₽",plan:2200000,actual:2350000,max:1000000000}
+];
+const profit=d=>d.volume*(d.price-d.cost)-d.fixed;
+function analyze(plan,actual){
+ return {plan:profit(plan),actual:profit(actual),drivers:[
+  {label:"Объём продаж",amount:(actual.volume-plan.volume)*(plan.price-plan.cost),action:"Проверьте отклонение по клиентам и товарным группам."},
+  {label:"Цена продажи",amount:actual.volume*(actual.price-plan.price),action:"Сверьте скидки и цены по крупнейшим заказам."},
+  {label:"Себестоимость",amount:actual.volume*(plan.cost-actual.cost),action:"Разберите закупочные цены и прямые затраты на единицу."},
+  {label:"Постоянные расходы",amount:plan.fixed-actual.fixed,action:"Проверьте статьи перерасхода и назначьте ответственных."}
+ ]};
+}
+byId("variance-fields").innerHTML=driverDefinitions.map(d=>'<fieldset class="choice-fields"><legend>'+d.label+'</legend><div class="fields">'+
+ ["plan","actual"].map(kind=>'<label class="field">'+(kind==="plan"?"План":"Факт")+'<input type="number" id="'+kind+'-'+d.key+'" min="0" max="'+d.max+'" step="'+(d.integer?"1":"any")+'" value="'+d[kind]+'"></label>').join("")+
+ '</div></fieldset>').join("");
+function render(){
+ const inputs={plan:{},actual:{}};
+ let valid=true;
+ for(const kind of ["plan","actual"])for(const d of driverDefinitions){
+   const input=byId(kind+"-"+d.key);
+   if(!validNumber(input,d.integer))valid=false;
+   inputs[kind][d.key]=input.valueAsNumber;
+ }
+ byId("variance-error").textContent=valid?"":"Проверьте выделенные поля. Объём задаётся целым числом, все значения должны быть неотрицательными.";
+ if(!valid){
+   for(const id of ["waterfall","variance-check","variance-insight"])byId(id).textContent="";
+   return;
+ }
+ const result=analyze(inputs.plan,inputs.actual);
+ const entries=[{label:"План",start:0,end:result.plan,amount:result.plan,endpoint:true}];
+ let running=result.plan;
+ for(const factor of result.drivers){
+   entries.push({...factor,start:running,end:running+factor.amount});
+   running+=factor.amount;
+ }
+ entries.push({label:"Факт",start:0,end:result.actual,amount:result.actual,endpoint:true});
+ const levels=[0,...entries.flatMap(item=>[item.start,item.end])];
+ const low=Math.min(...levels),high=Math.max(...levels),range=high-low||1;
+ byId("waterfall").innerHTML=entries.map(item=>{
+   const start=(Math.min(item.start,item.end)-low)/range*100;
+   const length=Math.abs(item.end-item.start)/range*100;
+   const kind=item.endpoint?" endpoint":item.amount<0?" down":"";
+   return '<div class="viz-band"><span>'+item.label+'</span><div class="viz-lane" aria-hidden="true" style="--axis:'+(-low/range*100)+'%"><span class="segment'+kind+
+     '" style="--start:'+start+'%;--length:'+length+'%"></span></div><strong>'+(item.endpoint?rub(item.amount):signed(item.amount))+'</strong></div>';
+ }).join("");
+ const delta=result.actual-result.plan;
+ byId("variance-check").textContent="Отклонение факт − план: "+signed(delta)+". Объём оценивается по плановой марже на единицу, изменения цены и себестоимости — на фактическом объёме.";
+ const adverse=[...result.drivers].filter(item=>item.amount<0).sort((a,b)=>a.amount-b.amount)[0];
+ byId("variance-insight").textContent=adverse?"Наибольшее отрицательное влияние: "+adverse.label.toLowerCase()+" ("+signed(adverse.amount)+"). "+adverse.action:
+   "Отрицательных факторов нет. Проверьте, какие положительные изменения можно удержать в следующем периоде.";
+}
+byId("variance-form").addEventListener("input",render);
+byId("variance-form").addEventListener("reset",()=>setTimeout(render,0));
+byId("variance-form").addEventListener("submit",event=>event.preventDefault());
+render();
+</script></body></html>
