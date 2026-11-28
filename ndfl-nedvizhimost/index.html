@@ -61,7 +61,7 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <button type="button" class="secondary" id="clear">Очистить</button>
 </div>
 <label class="field" style="margin-top:14px">Доступный остаток вычета за год, ₽
-<input id="deduction" inputmode="decimal" value="1 000 000">
+<input id="deduction" inputmode="decimal" data-money value="1 000 000">
 <span class="help">Общий лимит для жилых и садовых домов, квартир, комнат и участков. Укажите остаток после других сделок, если часть лимита уже использована.</span>
 </label>
 </section>
@@ -69,15 +69,15 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <h2 id="income-heading">Другие доходы за тот же год</h2>
 <div class="field-grid">
 <label class="field wide">Основная облагаемая база, ₽
-<input id="salary" inputmode="decimal" placeholder="0">
+<input id="salary" inputmode="decimal" data-money placeholder="0">
 <span class="help">Зарплата, премии и другие доходы основной базы до удержания НДФЛ, за вычетом применимых вычетов.</span>
 </label>
 <label class="field wide">Другие базы по шкале 13/15% в 2026 году, ₽
-<input id="passive" inputmode="decimal" placeholder="0">
+<input id="passive" inputmode="decimal" data-money placeholder="0">
 <span class="help">Например, дивиденды, облагаемые проценты или база от другой продажи. Объекты выше здесь не дублируйте.</span>
 </label>
 <label class="field wide">Дополнительные базы, объединяемые только по проекту, ₽
-<input id="extra" inputmode="decimal" placeholder="0">
+<input id="extra" inputmode="decimal" data-money placeholder="0">
 <span class="help">Укажите сумму, если такой доход есть и он не включён в предыдущие поля.</span>
 </label>
 </div>
@@ -87,16 +87,16 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <p class="help">Этот сценарий применим, если продажа относится к предпринимательской деятельности и продавец применяет УСН. В расчёт входят цены всех введённых объектов, в том числе отмеченных как освобождённые от НДФЛ в сценарии личной продажи.</p>
 <div class="field-grid">
 <label class="field">Прочие доходы на УСН за год, ₽
-<input id="usn-revenue" inputmode="decimal" placeholder="0">
+<input id="usn-revenue" inputmode="decimal" data-money placeholder="0">
 <span class="help">Без дохода от этой сделки и предъявленного покупателям НДС.</span></label>
 <label class="field">Прочие расходы на УСН за год, ₽
-<input id="usn-expenses" inputmode="decimal" placeholder="0">
+<input id="usn-expenses" inputmode="decimal" data-money placeholder="0">
 <span class="help">Только расходы, которые учитываются для налога в этом году.</span></label>
 <label class="field">Расходы по сделке для УСН 15%, ₽
-<input id="usn-sale-expenses" inputmode="decimal" placeholder="0">
+<input id="usn-sale-expenses" inputmode="decimal" data-money placeholder="0">
 <span class="help">Введите сумму, которую можно учесть в этом году. Стоимость, уже списанную в расходы, повторно не включайте.</span></label>
 <label class="field">НДС, включённый в цены продажи, ₽
-<input id="usn-vat" inputmode="decimal" placeholder="0">
+<input id="usn-vat" inputmode="decimal" data-money placeholder="0">
 <span class="help">Укажите предъявленный покупателю НДС, если он есть. При продаже жилых домов и участков обычно 0.</span></label>
 </div>
 </section>
@@ -163,10 +163,10 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <div class="field-grid wide" id="fee-value-fields">
 <label class="check wide"><input type="checkbox" id="fee-no-cadastral"> Кадастровая стоимость не определена</label>
 <label class="field">Кадастровая стоимость, ₽
-<input id="fee-cadastral" inputmode="decimal" placeholder="Например, 20 000 000" autocomplete="off">
+<input id="fee-cadastral" inputmode="decimal" data-money placeholder="Например, 20 000 000" autocomplete="off">
 </label>
 <label class="field">Цена сделки, ₽
-<input id="fee-price" inputmode="decimal" placeholder="Заполните для купли-продажи" autocomplete="off" aria-describedby="fee-price-note">
+<input id="fee-price" inputmode="decimal" data-money placeholder="Заполните для купли-продажи" autocomplete="off" aria-describedby="fee-price-note">
 <span class="help" id="fee-price-note">Учитывается при превышении кадастрового порога.</span>
 </label>
 <label class="check wide"><input type="checkbox" id="fee-no-price"> У перехода права нет цены сделки</label>
@@ -209,12 +209,12 @@ footer{font-size:.85rem;margin-top:8px}footer a{display:inline-block;margin:0 16
 <div class="property-actions"><button type="button" class="secondary remove">Удалить</button></div>
 <div class="field-grid">
 <label class="field wide">Название <input data-key="name" maxlength="80" placeholder="Например, квартира"></label>
-<label class="field">Цена продажи, ₽ <input data-key="price" inputmode="decimal" placeholder="0"></label>
-<label class="field">Кадастровая стоимость, ₽ <input data-key="cadastral" inputmode="decimal" placeholder="0"><span class="help">Укажите стоимость, применяемую с 1 января года регистрации перехода права, либо стоимость на дату постановки на учёт для объекта, образованного в этом году.</span></label>
+<label class="field">Цена продажи, ₽ <input data-key="price" inputmode="decimal" data-money placeholder="0"></label>
+<label class="field">Кадастровая стоимость, ₽ <input data-key="cadastral" inputmode="decimal" data-money placeholder="0"><span class="help">Укажите стоимость, применяемую с 1 января года регистрации перехода права, либо стоимость на дату постановки на учёт для объекта, образованного в этом году.</span></label>
 <label class="field">Кадастровый коэффициент <input data-key="coefficient" inputmode="decimal">
 <span class="help">Пустое поле использует выбранный регион. Для особого случая введите коэффициент вручную.</span></label>
 <label class="field">Уменьшение дохода <select data-key="method"><option value="deduction">Имущественный вычет</option><option value="expense">Подтверждённые расходы</option><option value="none">Без уменьшения</option></select></label>
-<label class="field wide expense" hidden>Подтверждённые расходы, ₽ <input data-key="expense" inputmode="decimal" placeholder="0"></label>
+<label class="field wide expense" hidden>Подтверждённые расходы, ₽ <input data-key="expense" inputmode="decimal" data-money placeholder="0"></label>
 <label class="field wide check"><input type="checkbox" data-key="exempt"> Доход освобождён от НДФЛ</label>
 <span class="help wide property-summary"></span>
 </div>
@@ -297,6 +297,35 @@ const usnInputIds = ["usn-revenue", "usn-expenses", "usn-sale-expenses", "usn-va
 const regionOptions = ["Москва", "Московская область", ...regionalThresholdYears.keys()].sort((a, b) => a.localeCompare(b, "ru"));
 byId("region").add(new Option("Другой регион · федеральный 0,7", ""));
 regionOptions.forEach(name => byId("region").add(new Option(name, name)));
+
+function formatMoneyInput(event) {
+  const input = event.target;
+  if (!input.matches("input[data-money]") || event.isComposing) return;
+  const value = input.value;
+  const compact = value.replace(/\s/g, "");
+  if (!/^\d*(?:[.,]\d*)?$/.test(compact)) return;
+
+  const formatted = compact.replace(/^\d+/, digits =>
+    digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+  );
+  if (value === formatted) return;
+
+  const positionInFormatted = position => {
+    let characters = value.slice(0, position).replace(/\s/g, "").length;
+    let index = 0;
+    while (characters > 0) {
+      if (formatted[index] !== " ") characters--;
+      index++;
+    }
+    if (event.inputType === "deleteContentForward" && formatted[index] === " ") index++;
+    return index;
+  };
+  const start = positionInFormatted(input.selectionStart);
+  const end = positionInFormatted(input.selectionEnd);
+  const direction = input.selectionDirection;
+  input.value = formatted;
+  input.setSelectionRange(start, end, direction);
+}
 
 function numeric(input, limit = inputLimit) {
   const raw = input.value.replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
@@ -423,7 +452,10 @@ function update() {
     : "";
 }
 
-byId("calculator").addEventListener("input", update);
+byId("calculator").addEventListener("input", event => {
+  formatMoneyInput(event);
+  update();
+});
 byId("calculator").addEventListener("submit", event => event.preventDefault());
 byId("add").addEventListener("click", () => {
   const node = addProperty();
@@ -496,7 +528,10 @@ function updateRegistrationFee() {
   byId("fee-difference").textContent = message ? "" : "Разница " + signedDifference;
 }
 
-byId("fee-form").addEventListener("input", updateRegistrationFee);
+byId("fee-form").addEventListener("input", event => {
+  formatMoneyInput(event);
+  updateRegistrationFee();
+});
 byId("fee-form").addEventListener("submit", event => event.preventDefault());
 updateRegistrationFee();
 </script>
