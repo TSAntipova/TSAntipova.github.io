@@ -41,29 +41,56 @@ a{color:#255542}footer{padding-top:22px}
 @media(max-width:850px){.shell{padding-inline:22px}.layout{grid-template-columns:1fr}.intro{padding-top:32px}}
 @media(max-width:480px){.shell{padding-inline:14px}.top{height:56px}.panel{padding:17px}.hero{padding:24px 18px;min-height:164px}.chartrow{gap:8px;grid-template-columns:minmax(105px,1fr) minmax(30px,.57fr) auto}.hero strong{font-size:clamp(33px,10vw,50px)}}
 @media(prefers-reduced-motion:reduce){.primary{transition:none}}
+
+input[data-money]{font-variant-numeric:tabular-nums}
+.help-toggle{margin:8px 0 12px;border:0;color:var(--blue)}
+.help-toggle summary{display:inline list-item;padding:4px 0;text-underline-offset:3px;text-decoration:underline dotted}
+.help-card{margin-top:8px;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;color:#293a30;font-size:.875rem;line-height:1.45}
+.help-card p:first-child{margin-top:0}
+.help-card p:last-child{margin-bottom:0}
+.help-card dl{margin:0}
+.help-card dt{font-weight:650}
+.help-card dd{margin:0 0 9px}
+.help-card dd:last-child{margin:0}
+.scenario-reason{margin:0 0 9px;font-size:.87rem;line-height:1.45}
+.status-guide{font-size:.9rem;color:var(--muted)}
 </style></head>
 <body><header><div class="shell top"><span class="brand"><span class="icon" aria-hidden="true">₽</span> Налоги бизнеса</span><span class="muted" id="year">2026</span></div></header>
 <main class="shell"><div class="intro"><h1>Сравнение налоговых режимов</h1><p class="muted">Посмотрите, сколько прибыли останется у бизнеса за год при одинаковой цене для покупателей.</p></div>
 <div class="layout">
 <form class="panel" id="form"><div class="toolbar"><h2>Данные бизнеса</h2><button type="button" class="link" id="example">Загрузить пример</button></div>
 <label>Организационная форма<select name="form"><option value="ip">ИП</option><option value="ooo">ООО</option></select></label>
-<label>Годовая выручка<span class="field"><span class="suffix">₽</span><input required inputmode="decimal" name="revenue"></span></label>
+<label>Годовая выручка<span class="field"><span class="suffix">₽</span><input required inputmode="decimal" name="revenue" data-money></span></label>
 <small>Вся сумма, которую платят покупатели, включая НДС, если он есть.</small>
+<details class="help-toggle"><summary>Пороги НДС для УСН в 2026 году</summary>
+<div class="help-card"><dl>
+<dt>20 млн ₽ · освобождение от НДС</dt><dd>Если доход за 2025 год не превысил 20 млн ₽, в 2026 году действует освобождение. При превышении порога за 2026 год НДС считают с первого числа следующего месяца. Если порог превышен уже в 2025 году, НДС считают с начала 2026 года.</dd>
+<dt>272,5 млн ₽ · ставка НДС 5%</dt><dd>До этой суммы включительно можно применять специальную ставку 5%, если есть обязанность платить НДС. При превышении в течение года обычно применяется 7% с первого числа следующего месяца.</dd>
+<dt>490,5 млн ₽ · ставка НДС 7% и предел УСН</dt><dd>Спецставка 7% применяется выше порога 272,5 млн ₽ в пределах лимита УСН. Вместо спецставок можно применять общие ставки НДС с правом на вычет при выполнении условий. Для сравнения калькулятор использует общую ставку 22%.</dd>
+</dl><p>Для порогов используется доход, учитываемый по НК РФ, без предъявленного НДС. <a href="https://www.nalog.gov.ru/new2026/" target="_blank" rel="noopener">Разъяснения ФНС</a></p></div></details>
 <h3>Годовые расходы</h3>
-<div class="pair"><label>Переменные<span class="field"><span class="suffix">₽</span><input required name="variable" inputmode="decimal"></span></label><label>Доля с НДС<span class="field"><span class="suffix">%</span><input required name="variableVat" inputmode="decimal"></span></label></div>
-<div class="pair"><label>Постоянные<span class="field"><span class="suffix">₽</span><input required name="fixed" inputmode="decimal"></span></label><label>Доля с НДС<span class="field"><span class="suffix">%</span><input required name="fixedVat" inputmode="decimal"></span></label></div>
-<label>Взносы за сотрудников<span class="field"><span class="suffix">₽</span><input required name="workers" inputmode="decimal"></span></label>
+<div class="pair"><label>Переменные<span class="field"><span class="suffix">₽</span><input required name="variable" inputmode="decimal" data-money></span></label><label>Доля с НДС<span class="field"><span class="suffix">%</span><input required name="variableVat" inputmode="decimal"></span></label></div>
+<div class="pair"><label>Постоянные<span class="field"><span class="suffix">₽</span><input required name="fixed" inputmode="decimal" data-money></span></label><label>Доля с НДС<span class="field"><span class="suffix">%</span><input required name="fixedVat" inputmode="decimal"></span></label></div>
+<label>Взносы за сотрудников<span class="field"><span class="suffix">₽</span><input required name="workers" inputmode="decimal" data-money></span></label>
 <small>Укажите отдельно от переменных и постоянных расходов.</small>
 <details id="eligibility"><summary>Условия применения режимов</summary>
-<label>Доход за прошлый год, ₽<input name="prior" inputmode="decimal"></label>
-<label>Число сотрудников<input name="staff" inputmode="numeric"></label>
+<label>Доход за прошлый год без предъявленного НДС, ₽<input name="prior" inputmode="decimal" data-money></label>
+<label>Средняя численность сотрудников<input name="staff" inputmode="numeric"></label>
 <label>Право на УСН<select name="usn"><option value="unknown">Нужно проверить</option><option value="yes">Условия выполнены</option><option value="no">Условия не выполнены</option></select></label>
+<details class="help-toggle"><summary>Когда доступна УСН</summary>
+<div class="help-card"><p>В 2026 году для применения УСН действуют лимиты: доход до <strong>490,5 млн ₽</strong> включительно, средняя численность до <strong>130 сотрудников</strong>, остаточная стоимость основных средств до <strong>218 млн ₽</strong>. Для перехода на УСН и отдельных видов бизнеса действуют дополнительные условия.</p><p>Калькулятор проверяет доход и введённую численность. Стоимость основных средств и остальные условия проверьте перед выбором «Условия выполнены». <a href="https://www.nalog.gov.ru/new2026/" target="_blank" rel="noopener">Правила ФНС</a></p></div></details>
 <label>Право на АУСН в вашем регионе<select name="ausn"><option value="unknown">Нужно проверить</option><option value="yes">Условия выполнены</option><option value="no">Условия не выполнены</option></select></label>
 <label>Освобождение от НДС на ОСНО<select name="osnoExempt"><option value="unknown">Нужно проверить</option><option value="no">Освобождения нет</option><option value="yes">Есть освобождение</option></select></label>
 <small><a href="https://www.nalog.gov.ru/rn77/service/mp/" target="_blank" rel="noopener">Проверить условия на сайте ФНС</a></small>
 </details>
 <details><summary>Помесячная выручка и вычет НДС</summary><small>Заполните 12 месяцев, если нужно оценить смену ставки. Введите 0 для месяцев без выручки.</small><div class="months" id="months"></div>
-<label>Входной НДС к вычету, ₽<input name="credit" inputmode="decimal"></label><small>Если поле пустое, оценка строится по долям покупок с НДС по стандартной ставке.</small></details>
+<label>Входной НДС к вычету, ₽<input name="credit" inputmode="decimal" data-money></label><small>Если поле пустое, оценка строится по долям покупок с НДС по стандартной ставке.</small></details>
+<details class="help-toggle"><summary>Какие режимы входят в сравнение</summary>
+<div class="help-card"><p>Калькулятор сравнивает ОСНО, оба объекта УСН и оба объекта АУСН. После расчёта в каждой строке указан статус и причина ограничения.</p><dl>
+<dt>ПСН</dt><dd>Патент доступен ИП. Стоимость зависит от региона, вида деятельности и срока патента. <a href="https://patent.nalog.ru/" target="_blank" rel="noopener">Калькулятор патента ФНС</a></dd>
+<dt>НПД</dt><dd>Для самозанятых и ИП без работников по трудовым договорам. Расчёт зависит от того, кто платит: физлицо, ИП или организация. <a href="https://npd.nalog.ru/" target="_blank" rel="noopener">Правила НПД</a></dd>
+<dt>ЕСХН</dt><dd>Для сельхозпроизводителей и других плательщиков, отвечающих условиям режима. Для проверки нужна структура доходов. <a href="https://www.nalog.gov.ru/create_business/ul/in_progress/eshn/step3/" target="_blank" rel="noopener">Условия ЕСХН</a></dd>
+</dl></div></details>
 <button class="primary" id="submit">Сравнить режимы</button><p id="message" role="alert"></p>
 </form>
 <section class="results" id="results" aria-live="polite" tabindex="-1">
@@ -82,11 +109,37 @@ const rub=n=>money.format(n)+' ₽';
 const number=(s)=>s.trim()===''?null:Number(s.replace(/\s/g,'').replace(',','.'));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const monthNames=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
-document.querySelector('#months').innerHTML=monthNames.map((m,i)=>'<label>'+m+'<input name="month'+i+'" inputmode="decimal"></label>').join('');
-form.querySelectorAll('input').forEach(input=>input.addEventListener('blur',()=>{
- const n=number(input.value);
- if(n!==null&&Number.isFinite(n)) input.value=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n);
-}));
+document.querySelector('#months').innerHTML=monthNames.map((m,i)=>'<label>'+m+'<input name="month'+i+'" inputmode="decimal" data-money></label>').join('');
+function formatMoneyInput(event) {
+  const input = event.target;
+  if (!input.matches("input[data-money]") || event.isComposing) return;
+  const value = input.value;
+  const compact = value.replace(/\s/g, "");
+  if (!/^\d*(?:[.,]\d*)?$/.test(compact)) return;
+
+  const formatted = compact.replace(/^\d+/, digits =>
+    digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+  );
+  if (value === formatted) return;
+
+  const positionInFormatted = position => {
+    let characters = value.slice(0, position).replace(/\s/g, "").length;
+    let index = 0;
+    while (characters > 0) {
+      if (formatted[index] !== " ") characters--;
+      index++;
+    }
+    if (event.inputType === "deleteContentForward" && formatted[index] === " ") index++;
+    return index;
+  };
+  const start = positionInFormatted(input.selectionStart);
+  const end = positionInFormatted(input.selectionEnd);
+  const direction = input.selectionDirection;
+  input.value = formatted;
+  input.setSelectionRange(start, end, direction);
+}
+
+form.addEventListener('input', formatMoneyInput);
 function render(payload,revenue){
  document.querySelector('#year').textContent=payload.year;
  const ordered=[...payload.rows].sort((a,b)=>b.profit-a.profit);
@@ -109,10 +162,10 @@ function render(payload,revenue){
  const status=r.status==='available'?'<strong class="number">'+rub(r.profit)+'</strong>':'<span class="status">'+(r.status==='unknown'?'Нужно уточнить':'Недоступно')+'</span>';
  const lines=r.details.map(([name,n])=>'<tr><td style="text-align:left">'+esc(name)+'</td><td class="number">'+rub(n)+'</td><td class="number">'+(revenue?(100*n/revenue).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%':'—')+'</td></tr>').join('');
  const detail=r.status==='unavailable'?'':'<table><thead><tr><th>Показатель</th><th class="number">Сумма</th><th class="number">Доля</th></tr></thead><tbody>'+lines+'</tbody></table>';
- return '<details class="scenario"><summary><span>'+esc(r.name)+'<small>'+esc(r.label)+(best.includes(r)?' · Максимум':'')+'</small></span>'+status+'</summary>'+
- (r.reason?'<p class="muted">'+esc(r.reason)+(r.status==='unknown'?' · Расчёт предварительный':'')+'</p>':'')+detail+'</details>';
+ return '<div class="scenario-entry"><details class="scenario"><summary><span>'+esc(r.name)+'<small>'+esc(r.label)+(best.includes(r)?' · Максимум':'')+'</small></span>'+status+'</summary>'+
+ detail+'</details>'+ (r.reason?'<p class="muted scenario-reason">'+esc(r.reason)+'</p>':'')+'</div>';
  }).join('');
- result.innerHTML='<div class="panel hero">'+overview+'</div>'+(chart?'<div class="panel"><h2>Чистая прибыль по режимам</h2>'+chart+'</div>':'')+'<div class="panel"><h2>Все сценарии и расчёт</h2>'+list+'</div>';
+ result.innerHTML='<div class="panel hero">'+overview+'</div>'+(chart?'<div class="panel"><h2>Чистая прибыль по режимам</h2>'+chart+'</div>':'')+'<div class="panel"><h2>Все сценарии и расчёт</h2><p class="status-guide">В сравнении прибыли участвуют доступные варианты. «Нужно уточнить» означает, что расчёт предварительный. «Недоступно» означает, что сценарий не подходит по введённым данным.</p>'+list+'</div>';
 }
 form.addEventListener('submit',async event=>{
  event.preventDefault();msg.textContent='';
