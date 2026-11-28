@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Прибыль, движение денег, прогноз и три управленческих вывода на одном экране.">
+<title>Ежемесячный отчёт собственнику | Татьяна Антипова</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/report-demo.css">
+</head><body><main><header><a class="note" href="/#calculators">Практические инструменты Татьяны Антиповой</a>
+<h1>Ежемесячный отчёт собственнику</h1><p>Март закрыт. На одном экране — прибыль, движение денег и прогноз на ближайшие четыре недели.</p>
+<p class="note muted">Пример для условной группы коммерческой недвижимости. Все суммы в млн ₽, без НДС.</p></header>
+<noscript><p>Для интерактивного прогноза включите JavaScript.</p></noscript>
+<div class="monthly-three">
+<section class="panel" aria-labelledby="month-pl-title"><h2 id="month-pl-title">P&amp;L за март</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="План и факт прибыли">
+<table aria-labelledby="month-pl-title"><thead><tr><th scope="col">Показатель</th><th scope="col">План</th><th scope="col">Факт</th></tr></thead><tbody id="month-pl"></tbody></table></div>
+</section>
+<section class="panel" aria-labelledby="month-cash-title"><h2 id="month-cash-title">Движение денег за март</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Денежные потоки марта">
+<table aria-labelledby="month-cash-title"><thead><tr><th scope="col">Показатель</th><th scope="col">Факт</th></tr></thead><tbody id="month-cash"></tbody></table></div></section>
+<section class="panel" aria-labelledby="month-forecast-title"><h2 id="month-forecast-title">Прогноз на 4 недели</h2>
+<label class="field">Когда поступят 8 млн ₽? <select id="month-receipt"><option value="3">3-я неделя · по плану</option><option value="4" selected>4-я неделя · задержка</option><option value="5">За пределами прогноза</option></select></label>
+<label class="checkline"><input type="checkbox" id="month-defer"> Перенести закупку 2 млн ₽ с 3-й на 4-ю неделю</label>
+<div class="scroll" tabindex="0" role="region" aria-label="Прогноз остатков на конец недели">
+<table aria-labelledby="month-forecast-title"><thead><tr><th scope="col">Неделя</th><th scope="col">Остаток</th></tr></thead><tbody id="month-forecast"></tbody></table></div></section>
+</div>
+<section class="panel owner" aria-labelledby="month-owner-title"><h2 id="month-owner-title">Три вывода собственнику</h2>
+<div class="owner-triple">
+<div><h3>Рентабельность</h3><p id="conclusion-margin"></p></div>
+<div><h3>Ликвидность</h3><p id="conclusion-cash"></p></div>
+<div><h3>Решение на этой неделе</h3><p id="conclusion-action" aria-live="polite"></p></div>
+</div><p class="note"><a href="/group-pnl-demo/">Детальный отчёт группы</a> · <a href="/#contact">Обсудить ежемесячное сопровождение</a></p></section></main><script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0});
+const df=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2});
+const rub=n=>nf.format(n)+" ₽";
+const mln=n=>df.format(n/1000000)+" млн ₽";
+const signed=n=>(n>0?"+":"")+rub(n);
+function row(label,values,total=false){
+ return '<tr'+(total?' class="total"':'')+'><th scope="row">'+label+'</th>'+values.map(v=>'<td>'+v+'</td>').join("")+'</tr>';
+}
+function validNumber(input,integer=false){
+ const n=input.valueAsNumber;
+ const ok=Number.isFinite(n)&&n>=Number(input.min)&&n<=Number(input.max)&&(!integer||Number.isInteger(n));
+ if(ok)input.removeAttribute("aria-invalid");else input.setAttribute("aria-invalid","true");
+ return ok;
+}
+const march={
+ plan:{revenue:41400000,opex:26070000,dep:3460000,interest:1870000,tax:3060000},
+ actual:{revenue:40100000,opex:27430000,dep:3395000,interest:2012000,tax:2500000}
+};
+const cash={opening:10000000,receipts:35000000,operatingPayments:27288000,capex:4000000,debt:1200000};
+const fixedForecast=[{receipts:8000000,payments:7000000},{receipts:5000000,payments:9000000},
+ {receipts:4000000,payments:10000000},{receipts:9000000,payments:8000000}];
+const buyerReceipt=8000000, deferredPurchase=2000000;
+const num=n=>df.format(n/1000000);
+const pct=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:1,minimumFractionDigits:1}).format(n);
+function monthlyPnl(data){
+ const ebitda=data.revenue-data.opex;
+ return {...data,ebitda,profit:ebitda-data.dep-data.interest-data.tax,margin:ebitda/data.revenue*100};
+}
+function monthlyCash(data,actual){
+ const operatingCash=data.receipts-data.operatingPayments-actual.interest-actual.tax;
+ return {operatingCash,closing:data.opening+operatingCash-data.capex-data.debt};
+}
+const actual=monthlyPnl(march.actual),plan=monthlyPnl(march.plan),result=monthlyCash(cash,actual);
+function forecast(opening,receiptWeek,defer){
+ let balance=opening;
+ return fixedForecast.map((flow,i)=>{
+   const week=i+1;
+   const receipts=flow.receipts+(week===receiptWeek?buyerReceipt:0);
+   const payments=flow.payments+(defer?(week===3?-deferredPurchase:week===4?deferredPurchase:0):0);
+   balance+=receipts-payments;
+   return {week,balance};
+ });
+}
+function renderActual(){
+ byId("month-pl").innerHTML=[["Выручка","revenue"],["OPEX","opex"],["EBITDA","ebitda"],["Чистая прибыль","profit"]]
+    .map(([label,key])=>row(label,[num(plan[key]),num(actual[key])],key==="profit")).join("");
+ byId("month-cash").innerHTML=[["На начало",cash.opening],["Операционный поток",result.operatingCash],["CAPEX",-cash.capex],
+   ["Погашение долга",-cash.debt],["На конец",result.closing]].map(([label,n],i)=>row(label,[num(n)],i===4)).join("");
+ byId("conclusion-margin").textContent="Маржа EBITDA "+pct(actual.margin)+"% при плане "+pct(plan.margin)+"%. Разберите снижение выручки и рост операционных расходов.";
+}
+function renderForecast(){
+ const receipt=Number(byId("month-receipt").value),defer=byId("month-defer").checked;
+ const weeks=forecast(result.closing,receipt,defer);
+ byId("month-forecast").innerHTML=weeks.map(item=>row("Неделя "+item.week,[num(item.balance)],item.week===4)).join("");
+ const low=weeks.reduce((a,b)=>a.balance<=b.balance?a:b);
+ const gap=weeks.find(item=>item.balance<0);
+ byId("conclusion-cash").textContent=gap?"Первый разрыв на "+gap.week+"-й неделе. Максимальный дефицит "+mln(-low.balance)+".":
+   "По прогнозу денег хватает. Минимальный остаток "+mln(low.balance)+" на "+low.week+"-й неделе.";
+ const alternative=forecast(result.closing,receipt,true);
+ const solves=alternative.every(item=>item.balance>=0);
+ byId("conclusion-action").textContent=gap?(solves?"До пятницы согласовать перенос закупки на 4-ю неделю и подтвердить дату оплаты клиента.":
+   "До пятницы подтвердить дату оплаты клиента и найти источник ликвидности. Переноса одной закупки недостаточно."):
+   defer?"Подтвердить перенос закупки с поставщиком и согласовать оплату с клиентом.":"Подтвердить оплату клиента на 3-й неделе. Платёж поставщику можно оставить в графике.";
+}
+byId("month-receipt").addEventListener("change",renderForecast);
+byId("month-defer").addEventListener("change",renderForecast);
+renderActual();renderForecast();
+</script></body></html>
