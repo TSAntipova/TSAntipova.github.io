@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Интерактивный образец драйверного бюджета торгового центра. Изменяйте аренду, заполняемость, расходы и CAPEX и смотрите результат по месяцам.">
+<title>Драйверный бюджет торгового центра | Татьяна Антипова</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f2e9;--paper:#fffdf7;--ink:#1f3329;--muted:#506458;--green:#20523e;--line:#dce3d7;--pale:#a6c2aa;--tint:#eaf0e5;--negative:#9e4b42;font:16px/1.5 Inter,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 84% 0,#e3ebde,transparent 43rem),var(--bg)}
+main{max-width:1340px;margin:auto;padding:33px 28px 48px}a{color:var(--green);text-underline-offset:3px}
+header{margin-bottom:22px}header>a{font-size:.875rem;font-weight:600}h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;letter-spacing:-.054em;margin:14px 0 10px}h2{font-size:1.18rem;letter-spacing:-.025em;line-height:1.25}h3{font-size:.95rem}p{margin-top:7px}.muted,small{color:var(--muted)}
+.scenarios{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px}.scenarios span{margin-right:5px;font-size:.9rem;font-weight:600}
+button,input,select{font:inherit;color:inherit}button,summary{cursor:pointer}button{border:1px solid #a9baa9;background:var(--paper);border-radius:9px;padding:8px 12px;font-size:.875rem;font-weight:600}button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+:focus-visible{outline:3px solid #40856b;outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,2fr);gap:17px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:17px;background:var(--paper);padding:19px;min-width:0}
+.drivers{grid-row:span 2}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.drivers details{margin-top:13px;border-top:1px solid var(--line)}summary{font-weight:600;padding:11px 0;color:var(--ink)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field{display:block;font-size:.88rem;font-weight:600}.field.wide{grid-column:1/-1}
+input,select{width:100%;min-width:0;background:#fbfaf3;padding:8px;border:1px solid #acbcaf;border-radius:8px;font-variant-numeric:tabular-nums;min-height:41px}input{margin-top:4px}input[aria-invalid=true]{border-color:var(--negative)}
+.footnote{font-size:.84rem}.error{color:#8f382f;font-size:.9rem;min-height:1.5em}.error:empty{display:none}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{border-radius:13px;padding:15px;background:var(--tint);min-width:0}.kpi.primary{background:#1d4534;color:white}.kpi span{display:block;font-size:.88rem;font-weight:600}.kpi strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(1.18rem,3vw,2rem);line-height:1.12;letter-spacing:-.045em;margin-top:7px;overflow-wrap:anywhere}.kpi small{display:block;margin-top:5px;color:inherit;font-size:.84rem}.annual-note{font-size:.88rem;margin-top:12px}
+.charts{display:grid;gap:13px}.metric-picker{font-size:.88rem;display:flex;align-items:center;gap:8px}.metric-picker select{width:auto}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}.legend span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:3px;background:var(--green)}.legend span+span::before{background:var(--pale)}
+.chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}.chart-month{padding:0;border:0;background:transparent;border-radius:6px;min-width:0;overflow:hidden}.chart-month[aria-pressed=true]{background:var(--tint);color:var(--ink)}
+.bars{display:block;position:relative;height:118px}.bars::before{content:"";position:absolute;bottom:var(--zero);left:0;right:0;border-top:1px solid #aab9ac}.bar{position:absolute;bottom:var(--start);height:var(--size);width:33%;left:12%;background:var(--green);border-radius:3px 3px 0 0}.bar.base{left:54%;background:var(--pale)}.bar.loss:not(.base){background:var(--negative)}.month-name{display:block;font-size:.68rem;padding:4px 0}.month-facts{padding:11px 12px;border-radius:10px;background:#f3f4eb;font-size:.9rem}.month-facts strong{font-variant-numeric:tabular-nums}.month-facts p{margin:2px 0}
+.monthly{grid-column:1/-1}.table-scroll{overflow:auto;margin-top:10px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.875rem;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:right}th:first-child{text-align:left}thead,tfoot{background:var(--tint)}tfoot{font-weight:700}
+.method{grid-column:1/-1;font-size:.91rem}.method summary{padding:0}.method ul{padding-left:23px;margin-bottom:0}.method li+li{margin-top:5px}
+[hidden]{display:none!important}
+@media(max-width:850px){main{padding:25px 15px 36px}.layout{grid-template-columns:minmax(0,1fr)}.drivers{grid-row:auto}.annual{grid-row:1}}
+@media(max-width:450px){.panel{padding:14px}.kpi{padding:11px}.chart{gap:1px}.month-name{font-size:.63rem}.bars{height:98px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a href="/#calculators">Практические инструменты Татьяны Антиповой</a>
+<h1>Драйверный бюджет торгового центра</h1>
+<p class="muted">Меняйте заполняемость, ставки аренды и расходы. Смотрите, как меняются доход, NOI и остаток после CAPEX.</p>
+<p class="muted footnote">Учебный пример на год. Все параметры условные, суммы в рублях без НДС.</p>
+</header>
+<nav class="scenarios" aria-label="Сценарии бюджета"><span>Загрузить сценарий</span>
+<button type="button" data-scenario="base" aria-pressed="true">Базовый</button>
+<button type="button" data-scenario="growth" aria-pressed="false">Рост</button>
+<button type="button" data-scenario="stress" aria-pressed="false">Стресс</button>
+</nav>
+<noscript><p class="error">Для работы модели включите JavaScript.</p></noscript>
+<div class="layout">
+<form id="drivers" class="drivers panel" novalidate>
+<div class="section-head"><h2>Драйверы бюджета</h2><button type="button" id="reset">Сбросить правки</button></div>
+<p class="muted footnote">Правки пересчитываются сразу. Сброс возвращает параметры выбранного сценария.</p>
+<details open><summary>Аренда и заполняемость</summary><div class="fields">
+<label class="field wide">Арендопригодная площадь, м²<input name="area" inputmode="numeric" data-group min="1" max="10000000" step="1"></label>
+<label class="field">Заполняемость в январе, %<input name="startOccupancy" inputmode="decimal" min="0" max="100"></label>
+<label class="field">Заполняемость в декабре, %<input name="endOccupancy" inputmode="decimal" min="0" max="100"></label>
+<label class="field wide">Средняя ставка, ₽/м² в месяц<input name="rent" inputmode="decimal" data-group min="0" max="1000000"></label>
+<label class="field">Индексация ставки, %<input name="indexation" inputmode="decimal" min="-100" max="100"></label>
+<label class="field">Месяц индексации<select name="indexMonth"></select></label>
+</div></details>
+<details open><summary>Операционные расходы</summary><div class="fields">
+<label class="field wide">Постоянные расходы, ₽ в месяц<input name="fixedCost" inputmode="decimal" data-group min="0" max="1000000000000"></label>
+<label class="field wide">Переменные расходы, ₽/занятый м² в месяц<input name="variableCost" inputmode="decimal" data-group min="0" max="1000000"></label>
+</div></details>
+<details><summary>Капитальные расходы</summary><div class="fields">
+<label class="field">Сумма CAPEX, ₽<input name="capex" inputmode="decimal" data-group min="0" max="1000000000000"></label>
+<label class="field">Месяц платежа<select name="capexMonth"></select></label>
+</div></details>
+<p class="error" id="error" role="alert"></p>
+</form>
+<section class="annual panel" aria-label="Годовой итог">
+<div class="kpis" id="annual" aria-live="polite">
+<div class="kpi primary"><span>NOI за год</span><strong id="noi">–</strong><small id="noiMargin"></small></div>
+<div class="kpi"><span>Арендный доход</span><strong id="revenue">–</strong><small id="occupancy"></small></div>
+<div class="kpi"><span>Операционные расходы</span><strong id="opex">–</strong></div>
+<div class="kpi"><span>После CAPEX</span><strong id="afterCapex">–</strong><small id="capex"></small></div>
+</div>
+<p id="delta" class="annual-note muted"></p>
+</section>
+<section class="panel charts" id="comparison" aria-labelledby="chart-title">
+<div class="section-head"><h2 id="chart-title">Сравнение по месяцам</h2>
+<label class="metric-picker">Показатель<select id="metric"><option value="noi">NOI</option><option value="revenue">Доход</option><option value="afterCapex">После CAPEX</option></select></label></div>
+<div class="legend"><span>Текущий расчёт</span><span>Базовый бюджет</span></div>
+<div class="chart" id="chart" role="group" aria-label="Выберите месяц для расшифровки"></div>
+<div id="month-facts" class="month-facts" aria-live="polite"></div>
+</section>
+<section class="panel monthly" id="monthly-panel" aria-labelledby="monthly-title">
+<div class="section-head"><h2 id="monthly-title">Помесячный бюджет</h2><button type="button" id="csv">Скачать CSV</button></div>
+<p class="muted footnote">Суммы округлены до рублей. Итоги рассчитаны до округления.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Таблица бюджета по месяцам">
+<table aria-labelledby="monthly-title">
+<thead><tr><th scope="col">Месяц</th><th scope="col">Заполняемость</th><th scope="col">Ставка, ₽/м²</th><th scope="col">Доход, ₽</th><th scope="col">OPEX, ₽</th><th scope="col">NOI, ₽</th><th scope="col">CAPEX, ₽</th><th scope="col">После CAPEX, ₽</th></tr></thead>
+<tbody id="month-rows"></tbody><tfoot id="year-total"></tfoot>
+</table>
+</div></section>
+<details class="panel method"><summary>Формулы и границы модели</summary><ul>
+<li>Занятая площадь = арендопригодная площадь × заполняемость. Между январём и декабрём заполняемость меняется равномерно.</li>
+<li>Арендный доход = занятая площадь × месячная ставка. Индексация действует с выбранного месяца. В январе до индексации используется введённая ставка, если индексация выбрана на январь, применяется сразу повышенная или сниженная ставка.</li>
+<li>OPEX = постоянные расходы + занятая площадь × переменные расходы на м².</li>
+<li>NOI (чистый операционный доход) = арендный доход − OPEX. Маржа NOI = NOI ÷ арендный доход.</li>
+<li>Остаток после CAPEX = NOI − запланированный капитальный платёж. Это упрощённый показатель. В модели нет НДС, налогов, финансирования, оборотного капитала, кассовых разрывов и дебиторской задолженности. Доходы и расходы относятся к одному расчётному месяцу.</li>
+</ul></details>
+</div>
+</main>
+<script>
+"use strict";
+const scenarios = {
+  base: {area:28000,startOccupancy:87,endOccupancy:92,rent:1450,indexation:6,indexMonth:7,fixedCost:12500000,variableCost:260,capex:24000000,capexMonth:8},
+  growth: {area:28000,startOccupancy:91,endOccupancy:97,rent:1500,indexation:8,indexMonth:7,fixedCost:12800000,variableCost:275,capex:30000000,capexMonth:8},
+  stress: {area:28000,startOccupancy:84,endOccupancy:73,rent:1350,indexation:0,indexMonth:7,fixedCost:13500000,variableCost:310,capex:32000000,capexMonth:8}
+};
+const months = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const shortMonths = ["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"];
+const metrics = {noi:"NOI",revenue:"Арендный доход",afterCapex:"После CAPEX"};
+
+function calculateBudget(drivers) {
+  const rows = months.map((name,index) => {
+    const month = index+1;
+    const occupancy = drivers.startOccupancy+(drivers.endOccupancy-drivers.startOccupancy)*index/11;
+    const occupied = drivers.area*occupancy/100;
+    const rent = drivers.rent*(month>=drivers.indexMonth ? 1+drivers.indexation/100 : 1);
+    const revenue = occupied*rent;
+    const opex = drivers.fixedCost+occupied*drivers.variableCost;
+    const noi = revenue-opex;
+    const capex = month===drivers.capexMonth ? drivers.capex : 0;
+    return {name,occupancy,rent,revenue,opex,noi,capex,afterCapex:noi-capex};
+  });
+  const total = rows.reduce((sum,row) => {
+    for (const key of Object.keys(sum)) sum[key]+=row[key];
+    return sum;
+  },{occupancy:0,revenue:0,opex:0,noi:0,capex:0,afterCapex:0});
+  total.occupancy/=rows.length;
+  total.margin=total.revenue ? total.noi/total.revenue*100 : null;
+  return {rows,total};
+}
+
+const byId = id => document.getElementById(id);
+const form = byId("drivers");
+const baseline = calculateBudget(scenarios.base);
+const integer = new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0});
+const decimal = new Intl.NumberFormat("ru-RU",{maximumFractionDigits:1});
+const currency = value => integer.format(Math.round(value))+" ₽";
+const percent = value => decimal.format(value)+"%";
+let selectedScenario="base", selectedMonth=0, currentBudget;
+
+function toNumber(value) {
+  const compact=value.replace(/\s/g,"").replace(",",".");
+  return /^-?\d+(?:\.\d*)?$/.test(compact) ? Number(compact) : NaN;
+}
+
+function formatGrouped(input,event) {
+  const value=input.value;
+  const compact=value.replace(/\s/g,"");
+  if (!/^\d*(?:[.,]\d*)?$/.test(compact)) return;
+  const formatted=compact.replace(/^\d+/,digits=>digits.replace(/\B(?=(\d{3})+(?!\d))/g," "));
+  if (formatted===value) return;
+  function mapCaret(position) {
+    let count=value.slice(0,position).replace(/\s/g,"").length;
+    let index=0;
+    while(count>0) {
+      if(formatted[index]!==" ") count--;
+      index++;
+    }
+    if(event.inputType==="deleteContentForward"&&formatted[index]===" ") index++;
+    return index;
+  }
+  const start=mapCaret(input.selectionStart), end=mapCaret(input.selectionEnd);
+  const direction=input.selectionDirection;
+  input.value=formatted;
+  input.setSelectionRange(start,end,direction);
+}
+
+function getDrivers() {
+  const values={};
+  let valid=true;
+  for(const field of form.elements) {
+    if(!field.name) continue;
+    const value=toNumber(field.value);
+    const invalid=!Number.isFinite(value)||value<Number(field.getAttribute("min")??1)||
+      value>Number(field.getAttribute("max")??12)||(field.getAttribute("step")==="1"&&!Number.isInteger(value));
+    if(invalid) field.setAttribute("aria-invalid","true"); else field.removeAttribute("aria-invalid");
+    values[field.name]=value;
+    valid=valid&&!invalid;
+  }
+  return valid?values:null;
+}
+
+function rowHtml(label,values) {
+  return "<tr><th scope=\"row\">"+label+"</th>"+values.map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+}
+
+function renderChart() {
+  if(!currentBudget) return;
+  const metric=byId("metric").value;
+  const values=currentBudget.rows.map(row=>row[metric]);
+  const base=baseline.rows.map(row=>row[metric]);
+  const min=Math.min(0,...values,...base), max=Math.max(0,...values,...base);
+  const range=max-min||1;
+  const zero=(0-min)/range*100;
+  function bar(value,kind) {
+    const start=(Math.min(0,value)-min)/range*100;
+    const size=Math.abs(value)/range*100;
+    return '<span class="bar '+kind+(value<0?' loss':'')+'" style="--start:'+start+'%;--size:'+size+'%"></span>';
+  }
+  for(const [index,button] of Array.from(byId("chart").children).entries()) {
+    button.setAttribute("aria-pressed",String(index===selectedMonth));
+    button.setAttribute("aria-label",months[index]+". "+metrics[metric]+": "+currency(values[index])+". База: "+currency(base[index]));
+    button.innerHTML='<span class="bars" aria-hidden="true" style="--zero:'+zero+'%">'+bar(values[index],"")+bar(base[index],"base")+
+      '</span><span class="month-name" aria-hidden="true">'+shortMonths[index]+'</span>';
+  }
+  const row=currentBudget.rows[selectedMonth];
+  byId("month-facts").innerHTML="<strong>"+row.name+" · "+metrics[metric]+" "+currency(row[metric])+"</strong>"+
+    "<p>База "+currency(base[selectedMonth])+" · Заполняемость "+percent(row.occupancy)+" · CAPEX "+currency(row.capex)+"</p>";
+}
+
+function render() {
+  const drivers=getDrivers();
+  byId("error").textContent=drivers?"":"Проверьте выделенные поля. Заполняемость должна быть от 0 до 100%, а площадь должна быть больше нуля.";
+  for(const id of ["comparison","monthly-panel"]) byId(id).hidden=!drivers;
+  if(!drivers) {
+    currentBudget=null;
+    for(const id of ["noi","revenue","opex","afterCapex"]) byId(id).textContent="–";
+    for(const id of ["noiMargin","occupancy","capex","delta"]) byId(id).textContent="";
+    return;
+  }
+  currentBudget=calculateBudget(drivers);
+  const {total,rows}=currentBudget;
+  for(const id of ["noi","revenue","opex","afterCapex"]) byId(id).textContent=currency(total[id]);
+  byId("noiMargin").textContent=total.margin===null?"Маржа не рассчитывается при нулевом доходе":"Маржа "+percent(total.margin);
+  byId("occupancy").textContent="Средняя заполняемость "+percent(total.occupancy);
+  byId("capex").textContent="CAPEX "+currency(total.capex);
+  const delta=Math.round(total.noi-baseline.total.noi);
+  byId("delta").textContent="NOI к базовому бюджету "+(delta>0?"+":"")+currency(delta);
+  const keys=["revenue","opex","noi","capex","afterCapex"];
+  byId("month-rows").innerHTML=rows.map(row=>rowHtml(row.name,[percent(row.occupancy),integer.format(row.rent),...keys.map(key=>integer.format(row[key]))])).join("");
+  byId("year-total").innerHTML=rowHtml("За год",[percent(total.occupancy),"–",...keys.map(key=>integer.format(total[key]))]);
+  renderChart();
+}
+
+function loadScenario(name) {
+  selectedScenario=name;
+  for(const [key,value] of Object.entries(scenarios[name])) {
+    const field=form.elements.namedItem(key);
+    field.value=field.hasAttribute("data-group")?integer.format(value).replace(/\s/g," "):String(value);
+  }
+  for(const button of document.querySelectorAll("[data-scenario]")) button.setAttribute("aria-pressed",String(button.dataset.scenario===name));
+  render();
+}
+
+function exportBudget(budget) {
+  const row = (label, data) => [label,data.occupancy.toFixed(2).replace(".",","), data.rent===undefined?"":Math.round(data.rent),
+    ...["revenue","opex","noi","capex","afterCapex"].map(key=>Math.round(data[key]))].join(";");
+  return "\uFEFF"+["Месяц;Заполняемость, %;Ставка, ₽/м²;Доход, ₽;OPEX, ₽;NOI, ₽;CAPEX, ₽;После CAPEX, ₽",
+    ...budget.rows.map(data=>row(data.name,data)),row("За год",budget.total)].join("\r\n");
+}
+
+for(const name of ["indexMonth","capexMonth"]) {
+  months.forEach((month,index)=>form.elements.namedItem(name).add(new Option(month,String(index+1))));
+}
+months.forEach((month,index)=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.addEventListener("click",()=>{selectedMonth=index;renderChart()});
+  byId("chart").append(button);
+});
+for(const button of document.querySelectorAll("[data-scenario]")) button.addEventListener("click",()=>loadScenario(button.dataset.scenario));
+byId("reset").addEventListener("click",()=>loadScenario(selectedScenario));
+form.addEventListener("submit",event=>event.preventDefault());
+form.addEventListener("input",event=>{
+  if(event.target.hasAttribute("data-group")&&!event.isComposing) formatGrouped(event.target,event);
+  render();
+});
+byId("metric").addEventListener("change",renderChart);
+byId("csv").addEventListener("click",()=>{
+  if(!currentBudget)return;
+  const url=URL.createObjectURL(new Blob([exportBudget(currentBudget)],{type:"text/csv;charset=utf-8"}));
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="budget-torgovogo-centra.csv";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+loadScenario("base");
+</script>
+</body>
+</html>
