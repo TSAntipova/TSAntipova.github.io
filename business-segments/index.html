@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Интерактивный управленческий отчёт по направлениям бизнеса: прибыль, рентабельность, план-факт и распределение общих расходов.">
+<title>Прибыль по направлениям бизнеса | Татьяна Антипова</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/report-demo.css">
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px}.filters label{flex:0 1 auto;min-width:200px}.margin-list{display:grid;gap:10px;margin-top:10px}
+.margin-row{display:grid;grid-template-columns:minmax(95px,1fr) minmax(70px,1fr) auto;gap:8px;align-items:center;font-size:.88rem}
+.margin-row strong{font-variant-numeric:tabular-nums}.margin-lane{height:10px;position:relative;background:var(--tint);border-radius:4px}
+.margin-lane i{position:absolute;top:0;bottom:0;background:var(--green);border-radius:4px}.margin-lane i.negative{background:var(--bad)}
+.select-row{font-weight:650}.seg-insight{margin-top:11px}
+@media(max-width:480px){.filters label{flex:1 1 175px;min-width:0}}
+</style></head><body><main>
+<header><a class="note" href="/#calculators">Практические инструменты Татьяны Антиповой</a>
+<h1>Прибыль по направлениям бизнеса</h1>
+<p>Посмотрите, что приносит прибыль, что её снижает и сколько зарабатывает бизнес в целом.</p>
+<p class="note muted">Учебный пример одной компании с тремя направлениями. Суммы в млн ₽ без НДС.</p></header>
+<noscript><p>Для переключения отчёта включите JavaScript.</p></noscript>
+<div class="filters">
+<label class="field">Период<select id="period"><option value="quarter">I квартал</option><option value="0">Январь</option><option value="1">Февраль</option><option value="2">Март</option></select></label>
+<label class="field">Общие расходы<select id="allocation"><option value="revenue">Распределить по выручке</option><option value="staff">Распределить по численности</option><option value="none">Показать отдельно</option></select></label>
+</div>
+<section class="kpis" aria-label="Итоги бизнеса" aria-live="polite">
+<div class="panel kpi primary"><span>Операционная прибыль</span><strong id="profit">–</strong><small id="profit-plan"></small></div>
+<div class="panel kpi"><span>Выручка</span><strong id="revenue">–</strong><small id="revenue-plan" class="muted"></small></div>
+<div class="panel kpi"><span>Операционная рентабельность</span><strong id="margin">–</strong><small id="margin-plan" class="muted"></small></div>
+<div class="panel kpi"><span>Общие расходы</span><strong id="overhead">–</strong><small class="muted">Управление, бухгалтерия и ИТ</small></div>
+</section>
+<div class="layout">
+<section class="panel full" aria-labelledby="pnl-title">
+<h2 id="pnl-title">P&amp;L по направлениям</h2>
+<p class="note muted" id="pnl-note"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Отчёт по направлениям">
+<table aria-labelledby="pnl-title"><thead><tr><th scope="col">Показатель</th><th scope="col">Опт</th><th scope="col">Онлайн</th><th scope="col">Сервис</th><th scope="col">Весь бизнес</th></tr></thead><tbody id="pnl"></tbody></table></div>
+</section>
+<section class="panel" aria-labelledby="detail-title">
+<div class="section-head"><h2 id="detail-title">План-факт</h2>
+<label class="field">Показать <select id="detail-scope"><option value="total">Весь бизнес</option><option value="0">Опт</option><option value="1">Онлайн</option><option value="2">Сервис</option></select></label></div>
+<div class="scroll" tabindex="0" role="region" aria-label="План и факт">
+<table aria-labelledby="detail-title"><thead><tr><th scope="col">Показатель</th><th scope="col">План</th><th scope="col">Факт</th><th scope="col">Факт − план</th></tr></thead><tbody id="detail"></tbody></table></div>
+</section>
+<section class="panel" aria-labelledby="chart-title"><h2 id="chart-title">Рентабельность направлений</h2>
+<p id="chart-note" class="note muted"></p><div id="margins" class="margin-list"></div>
+</section>
+<section class="panel owner full" aria-labelledby="insight-title"><h2 id="insight-title">Что обсудить с собственником</h2>
+<p id="insight" aria-live="polite"></p><p><a href="/#contact">Обсудить отчёт по направлениям вашего бизнеса</a></p></section>
+</div>
+<details class="panel seg-insight"><summary>Как читается этот отчёт</summary>
+<p class="muted note">Результат направления до общих расходов = выручка − переменные расходы − собственные постоянные расходы. Операционная рентабельность = операционная прибыль ÷ выручка. Итоговая рентабельность рассчитывается от выручки всего бизнеса.</p>
+<p class="muted note">Общие расходы распределяются внутри каждого месяца по выбранной базе, затем складываются за квартал. При показе общих расходов отдельно они всё равно уменьшают прибыль всего бизнеса. Проценты, налог на прибыль и прочие неоперационные статьи в примере не включены.</p>
+</details>
+</main><script>
+"use strict";
+const segments=["Опт","Онлайн","Сервис"];
+// Figures per segment: revenue, variable costs, direct fixed costs and headcount. Currency in thousands of rubles.
+const data=[
+ {plan:{items:[[18500,12800,2400,18],[8700,4900,2700,12],[5900,2200,2250,20]],shared:3000},
+  actual:{items:[[19200,13100,2360,18],[8200,5200,2750,13],[6100,2250,2300,20]],shared:3080}},
+ {plan:{items:[[18800,13000,2450,18],[9100,5150,2750,12],[6100,2350,2280,20]],shared:3050},
+  actual:{items:[[18200,12700,2450,18],[8450,5500,2830,13],[6400,2380,2270,20]],shared:3120}},
+ {plan:{items:[[19500,13400,2480,18],[9600,5500,2800,13],[6300,2400,2300,21]],shared:3100},
+  actual:{items:[[19900,13450,2500,19],[9050,5880,2840,14],[6650,2430,2310,21]],shared:3250}}
+];
+const keys=["revenue","variable","fixed","shared"];
+const initialize=()=>({revenue:0,variable:0,fixed:0,shared:0});
+function finish(line){
+ const gross=line.revenue-line.variable;
+ const before=gross-line.fixed;
+ const profit=before-line.shared;
+ const ratio=n=>line.revenue?n/line.revenue*100:null;
+ return {...line,gross,before,profit,grossMargin:ratio(gross),beforeMargin:ratio(before),margin:ratio(profit)};
+}
+function distribute(amount,weights){
+ const sum=weights.reduce((a,b)=>a+b,0);
+ if(!sum)return weights.map(()=>0);
+ // Keep full precision so changing the basis never changes total shared expenses.
+ const portions=weights.map(weight=>amount*weight/sum);
+ portions[portions.length-1]=amount-portions.slice(0,-1).reduce((a,b)=>a+b,0);
+ return portions;
+}
+function report(period,mode,basis){
+ const items=segments.map(initialize);
+ let shared=0;
+ for(const i of period){
+  const month=data[i][mode];
+  const amounts=basis==="none"?items.map(()=>0):distribute(month.shared,month.items.map(item=>item[basis==="staff"?3:0]));
+  shared+=month.shared;
+  for(const [index,line] of items.entries()){
+   const [revenue,variable,fixed]=month.items[index];
+   line.revenue+=revenue;line.variable+=variable;line.fixed+=fixed;line.shared+=amounts[index];
+  }
+ }
+ const total=initialize();
+ for(const key of keys)total[key]=items.reduce((sum,line)=>sum+line[key],0);
+ total.shared=shared;
+ return {items:items.map(finish),total:finish(total)};
+}
+
+const byId=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2,minimumFractionDigits:2});
+const pf=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:1,minimumFractionDigits:1});
+const clean=value=>Math.abs(value)<0.00001?0:value;
+const amount=n=>nf.format(clean(n)/1000);
+const percent=n=>n===null?"–":pf.format(clean(n))+"%";
+const delta=(n,format=amount)=>(clean(n)>0?"+":"")+format(n);
+const currency=n=>amount(n)+" млн ₽";
+const pnlRows=[
+ ["Выручка","revenue"],["Переменные расходы","variable",-1],["Маржинальный доход","gross",1,true],["Маржинальность","grossMargin"],
+ ["Собственные постоянные расходы","fixed",-1],["Прибыль до общих расходов","before",1,true],["Рентабельность до общих расходов","beforeMargin"],
+ ["Общие расходы","shared",-1],["Операционная прибыль","profit",1,true],["Операционная рентабельность","margin",1,true]
+];
+const isMargin=key=>key.toLowerCase().includes("margin");
+function row(name,cells,subtotal=false){
+ return '<tr'+(subtotal?' class="total"':'')+'><th scope="row">'+name+'</th>'+cells.map(value=>'<td>'+value+'</td>').join("")+'</tr>';
+}
+function presentPnl(actual,basis){
+ const visible=[...actual.items,actual.total];
+ byId("pnl-note").textContent=basis==="none"?"Общие расходы учтены только в колонке «Весь бизнес». Результат направлений показан до этих расходов.":
+   "Общие расходы распределены "+(basis==="staff"?"по численности":"по выручке")+". Расходы показаны со знаком минус.";
+ byId("pnl").innerHTML=pnlRows.map(([label,key,sign=1,subtotal])=>row(label,visible.map((line,index)=>{
+  if(basis==="none" && index<segments.length && ["shared","profit","margin"].includes(key))return "–";
+  return isMargin(key)?percent(line[key]):amount(line[key]*sign);
+ }),subtotal)).join("");
+}
+function presentDetail(actual,plan,basis){
+ const scope=byId("detail-scope").value;
+ const fact=scope==="total"?actual.total:actual.items[Number(scope)];
+ const budget=scope==="total"?plan.total:plan.items[Number(scope)];
+ const withoutAllocation=basis==="none"&&scope!=="total";
+ byId("detail").innerHTML=pnlRows.filter(([,key])=>!withoutAllocation||!["shared","profit","margin"].includes(key))
+ .map(([label,key,sign=1,subtotal])=>{
+   const f=fact[key],p=budget[key];
+   if(isMargin(key)){
+     const diff=f===null||p===null?"–":delta(f-p,n=>pf.format(n))+" п. п.";
+     return row(label,[percent(p),percent(f),diff],subtotal);
+   }
+   return row(label,[amount(p*sign),amount(f*sign),delta((f-p)*sign)],subtotal);
+ }).join("");
+}
+function presentMargins(actual,basis){
+ const key=basis==="none"?"beforeMargin":"margin";
+ const list=actual.items.map(line=>line[key]);
+ const bound=Math.max(1,...list.map(n=>Math.abs(n??0)));
+ const negative=list.some(n=>n<0);
+ const baseline=negative?50:0;
+ const scale=negative?50:100;
+ byId("chart-note").textContent=basis==="none"?"До общих расходов.":"После распределения общих расходов.";
+ byId("margins").innerHTML=list.map((n,i)=>{
+   const left=baseline+Math.min(0,n??0)*scale/bound;
+   const width=Math.abs(n??0)*scale/bound;
+   return '<div class="margin-row"><span>'+segments[i]+'</span><div class="margin-lane" aria-hidden="true"><i'+(n<0?' class="negative"':'')+
+   ' style="left:'+left+'%;width:'+width+'%"></i></div><strong>'+percent(n)+'</strong></div>';
+ }).join("");
+}
+function render(){
+ const selected=byId("period").value,basis=byId("allocation").value;
+ const months=selected==="quarter"?[0,1,2]:[Number(selected)];
+ const actual=report(months,"actual",basis),plan=report(months,"plan",basis);
+ const a=actual.total,p=plan.total;
+ byId("profit").textContent=currency(a.profit);byId("profit-plan").textContent=delta(a.profit-p.profit)+" млн ₽ к плану";
+ byId("revenue").textContent=currency(a.revenue);byId("revenue-plan").textContent=delta(a.revenue-p.revenue)+" млн ₽ к плану";
+ byId("margin").textContent=percent(a.margin);byId("margin-plan").textContent="План "+percent(p.margin);
+ byId("overhead").textContent=currency(a.shared);
+ presentPnl(actual,basis);presentDetail(actual,plan,basis);presentMargins(actual,basis);
+ const weakest=actual.items.map((line,i)=>({i,difference:line.before-plan.items[i].before})).sort((x,y)=>x.difference-y.difference)[0];
+ const lossIndex=actual.items.findIndex(line=>line.before>0&&line.profit<0);
+ const lead=weakest.difference<0?segments[weakest.i]+": прибыль до общих расходов ниже плана на "+currency(-weakest.difference)+". Начните разбор с выручки, маржинальности и собственных расходов направления.":
+   "Ни одно направление не ниже плана по прибыли до общих расходов. Сопоставьте результат с динамикой выручки и затрат.";
+ const note=basis!=="none"&&lossIndex>=0?" "+segments[lossIndex]+" уходит в минус после распределения. Проверьте базу распределения и выясните, какие общие расходы реально изменятся, если сократить направление.":"";
+ byId("insight").textContent=lead+note;
+}
+for(const id of ["period","allocation","detail-scope"])byId(id).addEventListener("change",render);
+render();
+</script></body></html>
